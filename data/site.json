@@ -1,0 +1,11 @@
+{
+  "contactEmail": "kudtarkar.parag@gmail.com",
+  "donation": {
+    "enabled": true,
+    "sharePercent": 50,
+    "charityName": "Red Cross",
+    "charityUrl": "https://www.redcross.org/",
+    "donateUrl": "https://www.redcross.org/donate/donation.html",
+    "note": "Donations go directly to the charity. Sale contributions are forwarded within 30 days of payment clearing."
+  }
+}

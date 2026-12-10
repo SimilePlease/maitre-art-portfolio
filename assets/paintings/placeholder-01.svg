@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" width="1200" height="1500" role="img" aria-label="Placeholder artwork">
+  <defs>
+    <linearGradient id="g0" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e8dcc8"/>
+      <stop offset="100%" stop-color="#d9c9ae"/>
+    </linearGradient>
+    <filter id="grain0" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.16"/></feComponentTransfer>
+    </filter>
+    <filter id="soft0"><feGaussianBlur stdDeviation="14.4"/></filter>
+  </defs>
+  <rect width="1200" height="1500" fill="url(#g0)"/>
+  <g filter="url(#soft0)"><ellipse cx="857" cy="311" rx="522" ry="358" fill="#6b4a33" opacity="0.28" transform="rotate(44 857 311)"/><ellipse cx="207" cy="393" rx="383" ry="567" fill="#d9c9ae" opacity="0.19" transform="rotate(77 207 393)"/><ellipse cx="914" cy="1014" rx="497" ry="191" fill="#6b4a33" opacity="0.55" transform="rotate(59 914 1014)"/><ellipse cx="87" cy="701" rx="515" ry="679" fill="#3f4a44" opacity="0.39" transform="rotate(33 87 701)"/><ellipse cx="974" cy="1345" rx="369" ry="416" fill="#8a6a4a" opacity="0.44" transform="rotate(63 974 1345)"/><ellipse cx="357" cy="933" rx="407" ry="546" fill="#c9a06a" opacity="0.22" transform="rotate(160 357 933)"/><ellipse cx="147" cy="932" rx="313" ry="189" fill="#6b4a33" opacity="0.58" transform="rotate(155 147 932)"/><ellipse cx="554" cy="692" rx="237" ry="236" fill="#6b4a33" opacity="0.28" transform="rotate(174 554 692)"/><ellipse cx="528" cy="178" rx="162" ry="511" fill="#3f4a44" opacity="0.28" transform="rotate(109 528 178)"/><rect x="0" y="326" width="1200" height="17" fill="#3f4a44" opacity="0.11"/><rect x="0" y="1093" width="1200" height="67" fill="#6b4a33" opacity="0.19"/><rect x="0" y="716" width="1200" height="22" fill="#c9a06a" opacity="0.26"/><rect x="0" y="716" width="1200" height="20" fill="#d9c9ae" opacity="0.27"/><rect x="0" y="930" width="1200" height="37" fill="#6b4a33" opacity="0.27"/></g>
+  <path d="M 120 930 C 360 600, 720 1275, 1104 750" fill="none" stroke="#3f4a44" stroke-width="22" stroke-linecap="round" opacity="0.5"/>
+  <rect width="1200" height="1500" filter="url(#grain0)" opacity="0.55"/>
+  <rect x="0" y="0" width="1200" height="1500" fill="none" stroke="rgba(28,26,23,0.14)" stroke-width="2"/>
+</svg>

@@ -1,0 +1,77 @@
+{
+  "updated": "2026-12-10",
+  "paintings": [
+    {
+      "id": "p-001",
+      "title": "Monsoon Light",
+      "year": "2025",
+      "medium": "Oil on canvas",
+      "dimensions": "36 × 48 in",
+      "collection": "Landscapes",
+      "status": "available",
+      "featured": true,
+      "wide": true,
+      "description": "Placeholder note — replace this with the artist's own words about the painting. What it was made from, when it was finished, and what she was after.",
+      "image": "assets/paintings/placeholder-01.svg"
+    },
+    {
+      "id": "p-002",
+      "title": "Terracotta Hours",
+      "year": "2025",
+      "medium": "Acrylic and pigment on linen",
+      "dimensions": "30 × 40 in",
+      "collection": "Interiors",
+      "status": "available",
+      "featured": true,
+      "tall": true,
+      "description": "Placeholder note — replace this with the artist's own words about the painting.",
+      "image": "assets/paintings/placeholder-02.svg"
+    },
+    {
+      "id": "p-003",
+      "title": "Salt Flat Study",
+      "year": "2024",
+      "medium": "Oil on board",
+      "dimensions": "24 × 30 in",
+      "collection": "Landscapes",
+      "status": "sold",
+      "description": "Placeholder note — replace this with the artist's own words about the painting.",
+      "image": "assets/paintings/placeholder-03.svg"
+    },
+    {
+      "id": "p-004",
+      "title": "Quiet Room, No. 4",
+      "year": "2024",
+      "medium": "Oil on canvas",
+      "dimensions": "40 × 40 in",
+      "collection": "Interiors",
+      "status": "available",
+      "description": "Placeholder note — replace this with the artist's own words about the painting.",
+      "image": "assets/paintings/placeholder-04.svg"
+    },
+    {
+      "id": "p-005",
+      "title": "Figure in Ochre",
+      "year": "2023",
+      "medium": "Charcoal and oil on paper",
+      "dimensions": "22 × 30 in",
+      "collection": "Figures",
+      "status": "reserved",
+      "tall": true,
+      "description": "Placeholder note — replace this with the artist's own words about the painting.",
+      "image": "assets/paintings/placeholder-05.svg"
+    },
+    {
+      "id": "p-006",
+      "title": "Low Tide, Evening",
+      "year": "2023",
+      "medium": "Oil on linen",
+      "dimensions": "48 × 36 in",
+      "collection": "Landscapes",
+      "status": "available",
+      "wide": true,
+      "description": "Placeholder note — replace this with the artist's own words about the painting.",
+      "image": "assets/paintings/placeholder-06.svg"
+    }
+  ]
+}

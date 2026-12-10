@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Maitre Kudtarkar</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="../index.html">
+    <span class="brand-name">Maitre Kudtarkar</span>
+    <span class="brand-sub">Studio</span>
+  </a>
+  <div class="topbar-right">
+    <span class="repo-pill" id="repoPill" hidden></span>
+    <button class="btn btn-ghost btn-sm" id="signOut" hidden>Sign out</button>
+  </div>
+</div>
+
+<main class="shell">
+
+  <section id="connectView" class="panel panel-connect">
+    <h1>Connect your studio</h1>
+    <p class="sub">
+      This page publishes straight to your GitHub repository — there is no server
+      in between. Paste a fine-grained token with <strong>Contents: Read and write</strong>
+      access to the site repository. It is kept in this browser only.
+    </p>
+    <form id="connectForm" class="form">
+      <div class="row">
+        <label class="field">
+          <span>GitHub username</span>
+          <input id="owner" type="text" autocomplete="username" placeholder="paragkudtarkar" required>
+        </label>
+        <label class="field">
+          <span>Repository</span>
+          <input id="repo" type="text" placeholder="maitre-art-portfolio" required>
+        </label>
+      </div>
+      <div class="row">
+        <label class="field">
+          <span>Branch</span>
+          <input id="branch" type="text" value="main" required>
+        </label>
+        <label class="field">
+          <span>Images folder</span>
+          <input id="imageDir" type="text" value="assets/paintings" required>
+        </label>
+      </div>
+      <label class="field">
+        <span>Personal access token</span>
+        <input id="token" type="password" autocomplete="off" placeholder="github_pat_…" required>
+      </label>
+      <p class="hint">
+        Create one at GitHub → Settings → Developer settings → Personal access tokens →
+        Fine-grained tokens. Repository access: only this repo. Permissions: Contents → Read and write.
+      </p>
+      <div class="form-actions">
+        <button class="btn btn-solid" type="submit" id="connectBtn">Connect</button>
+        <span class="status" id="connectStatus"></span>
+      </div>
+    </form>
+  </section>
+
+  <section id="appView" hidden>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="paintings" role="tab">Paintings</button>
+      <button class="tab" data-tab="giving" role="tab">Giving</button>
+      <button class="tab" data-tab="settings" role="tab">Settings</button>
+    </div>
+
+    <div class="tab-panel" id="tab-paintings">
+      <div class="panel-head">
+        <div>
+          <h2>Paintings</h2>
+          <p class="sub" id="paintingsSub">Loading…</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost btn-sm" id="reloadBtn">Reload</button>
+          <button class="btn btn-solid btn-sm" id="addBtn">Add painting</button>
+        </div>
+      </div>
+      <div class="list" id="paintingsList"></div>
+      <p class="empty" id="paintingsEmpty" hidden>No paintings yet. Add your first one.</p>
+    </div>
+
+    <div class="tab-panel" id="tab-giving" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Giving</h2>
+          <p class="sub">The share of each sale forwarded to charity, and where the donate button points.</p>
+        </div>
+      </div>
+      <form class="form" id="givingForm">
+        <label class="check">
+          <input type="checkbox" id="gEnabled">
+          <span>Show the Giving section on the site</span>
+        </label>
+        <div class="row">
+          <label class="field">
+            <span>Share of proceeds to charity (%)</span>
+            <input id="gShare" type="number" min="0" max="100" step="1" value="50">
+          </label>
+          <label class="field">
+            <span>Charity name</span>
+            <input id="gName" type="text" value="Red Cross">
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span>Charity website</span>
+            <input id="gUrl" type="url" placeholder="https://www.redcross.org/">
+          </label>
+          <label class="field">
+            <span>Donate button link</span>
+            <input id="gDonate" type="url" placeholder="https://www.redcross.org/donate/donation.html">
+          </label>
+        </div>
+        <label class="field">
+          <span>Small print under the section</span>
+          <textarea id="gNote" rows="3"></textarea>
+        </label>
+        <div class="form-actions">
+          <button class="btn btn-solid" type="submit">Save giving settings</button>
+          <span class="status" id="givingStatus"></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="tab-panel" id="tab-settings" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Settings</h2>
+          <p class="sub">Contact address used by every enquiry button on the site.</p>
+        </div>
+      </div>
+      <form class="form" id="settingsForm">
+        <label class="field">
+          <span>Contact email</span>
+          <input id="sEmail" type="email" placeholder="you@example.com">
+        </label>
+        <div class="form-actions">
+          <button class="btn btn-solid" type="submit">Save settings</button>
+          <span class="status" id="settingsStatus"></span>
+        </div>
+      </form>
+      <div class="danger-zone">
+        <h3>Disconnect</h3>
+        <p class="sub">Removes the token and repository details from this browser.</p>
+        <button class="btn btn-ghost btn-sm" id="forgetBtn">Forget this device</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <h2 id="drawerTitle">Add painting</h2>
+      <button class="icon-btn" id="drawerClose" aria-label="Close">✕</button>
+    </div>
+    <form class="form drawer-body" id="paintingForm">
+      <div class="drop" id="drop">
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <div class="drop-inner" id="dropInner">
+          <span class="drop-icon">＋</span>
+          <strong>Drop a photo here</strong>
+          <span class="drop-hint">or click to choose · JPG, PNG, HEIC · resized automatically</span>
+        </div>
+        <img id="preview" alt="" hidden>
+      </div>
+      <p class="hint" id="imageHint"></p>
+
+      <div class="row">
+        <label class="field">
+          <span>Title</span>
+          <input id="fTitle" type="text" required placeholder="Monsoon Light">
+        </label>
+        <label class="field">
+          <span>Year</span>
+          <input id="fYear" type="text" placeholder="2025">
+        </label>
+      </div>
+      <div class="row">
+        <label class="field">
+          <span>Medium</span>
+          <input id="fMedium" type="text" placeholder="Oil on canvas">
+        </label>
+        <label class="field">
+          <span>Dimensions</span>
+          <input id="fDimensions" type="text" placeholder="36 × 48 in">
+        </label>
+      </div>
+      <div class="row">
+        <label class="field">
+          <span>Collection</span>
+          <input id="fCollection" type="text" list="collectionList" placeholder="Landscapes">
+          <datalist id="collectionList"></datalist>
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select id="fStatus">
+            <option value="available">Available</option>
+            <option value="reserved">Reserved</option>
+            <option value="sold">Sold</option>
+            <option value="studio">In the studio</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>Description</span>
+        <textarea id="fDescription" rows="4" placeholder="A few lines about this painting…"></textarea>
+      </label>
+      <div class="row row-checks">
+        <label class="check"><input type="checkbox" id="fFeatured"><span>Feature on the homepage</span></label>
+        <label class="check"><input type="checkbox" id="fWide"><span>Wide tile</span></label>
+        <label class="check"><input type="checkbox" id="fTall"><span>Tall tile</span></label>
+        <label class="check"><input type="checkbox" id="fHidden"><span>Hide from the site</span></label>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-solid" type="submit" id="savePaintingBtn">Publish</button>
+        <button class="btn btn-ghost" type="button" id="cancelPaintingBtn">Cancel</button>
+        <span class="status" id="paintingStatus"></span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="admin.js"></script>
+</body>
+</html>

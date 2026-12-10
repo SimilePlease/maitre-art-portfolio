@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maitre Kudtarkar — Paintings</title>
+<meta name="description" content="Paintings by Maitre Kudtarkar. A gallery of original works, with notes on each piece.">
+<link rel="canonical" href="https://maitre.kudtarkar.life/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Maitre Kudtarkar — Paintings">
+<meta property="og:description" content="Paintings by Maitre Kudtarkar. A gallery of original works, with notes on each piece.">
+<meta property="og:url" content="https://maitre.kudtarkar.life/">
+<meta property="og:image" content="https://maitre.kudtarkar.life/assets/paintings/placeholder-01.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f2ea">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<a class="skip" href="#gallery">Skip to gallery</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top">
+      <span class="brand-name">Maitre Kudtarkar</span>
+      <span class="brand-sub">Paintings</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#gallery">Gallery</a>
+      <a href="#about">About</a>
+      <a href="#giving">Giving</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+      <span></span><span></span>
+    </button>
+  </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile" hidden>
+    <a href="#gallery">Gallery</a>
+    <a href="#about">About</a>
+    <a href="#giving">Giving</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Original works</p>
+        <h1 class="hero-title">Maitre<br><em>Kudtarkar</em></h1>
+        <p class="hero-lede">
+          A working collection of paintings — colour, surface and light,
+          gathered in one place.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-solid" href="#gallery">View the gallery</a>
+          <a class="btn btn-ghost" href="#contact">Enquire</a>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>Works</dt><dd id="statWorks">—</dd></div>
+          <div><dt>Collections</dt><dd id="statCollections">—</dd></div>
+          <div><dt>Available</dt><dd id="statAvailable">—</dd></div>
+        </dl>
+      </div>
+      <div class="hero-art" id="heroArt" aria-hidden="true">
+        <figure class="hero-frame hero-frame--a"><img alt="" loading="eager"></figure>
+        <figure class="hero-frame hero-frame--b"><img alt="" loading="eager"></figure>
+      </div>
+    </div>
+    <div class="hero-rule"></div>
+  </section>
+
+  <section class="gallery-section" id="gallery">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">The collection</p>
+          <h2 class="section-title">Selected paintings</h2>
+        </div>
+        <p class="section-note" id="galleryNote">Loading…</p>
+      </div>
+
+      <div class="filters" id="filters" role="group" aria-label="Filter paintings">
+        <div class="filter-row" id="collectionFilters"></div>
+        <label class="switch">
+          <input type="checkbox" id="availableOnly">
+          <span class="switch-track" aria-hidden="true"><span class="switch-dot"></span></span>
+          <span class="switch-label">Available only</span>
+        </label>
+      </div>
+
+      <div class="grid" id="grid" aria-live="polite"></div>
+
+      <p class="empty" id="emptyState" hidden>
+        No paintings match this filter yet.
+      </p>
+
+      <noscript>
+        <p class="empty">This gallery needs JavaScript to display the paintings.</p>
+      </noscript>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="wrap about-inner">
+      <div class="about-media reveal">
+        <img id="aboutImage" alt="A painting by Maitre Kudtarkar" loading="lazy">
+      </div>
+      <div class="about-copy reveal">
+        <p class="eyebrow">About the artist</p>
+        <h2 class="section-title">Maitre Kudtarkar</h2>
+        <p class="lede">
+          Maitre paints. The work moves between observation and memory —
+          surfaces built up slowly, then scraped back until only what matters is left.
+        </p>
+        <p>
+          Each piece begins with a colour she cannot stop thinking about and ends
+          somewhere she did not plan. The paintings are made in small runs, in a
+          studio that smells of linseed and turpentine, and are rarely repeated.
+        </p>
+        <p>
+          Works are held in private collections and are available for purchase,
+          commission and exhibition.
+        </p>
+        <a class="link-arrow" href="#contact">Start a conversation <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="giving" id="giving">
+    <div class="wrap giving-inner">
+      <div class="giving-copy reveal">
+        <p class="eyebrow">Giving</p>
+        <h2 class="section-title">
+          <span id="givingShare">50%</span> of every sale<br>goes to the <em id="givingCharity">Red Cross</em>
+        </h2>
+        <p class="lede">
+          Painting is not separate from the world it is made in. Half of the
+          proceeds from every work sold here is forwarded to the Red Cross,
+          and the transfer is confirmed in writing to the buyer.
+        </p>
+        <div class="giving-actions">
+          <a class="btn btn-solid" id="donateButton" href="#" rel="noopener">Donate to the Red Cross</a>
+          <a class="btn btn-ghost" href="#gallery">Buy a painting instead</a>
+        </div>
+        <p class="giving-fine" id="givingNote">
+          Donations go directly to the charity. Sale contributions are forwarded
+          within 30 days of payment clearing.
+        </p>
+      </div>
+      <div class="giving-meter reveal">
+        <div class="meter-ring" id="meterRing">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="ring-track" cx="100" cy="100" r="86"></circle>
+            <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="86"></circle>
+          </svg>
+          <div class="meter-label">
+            <span id="meterPercent">50%</span>
+            <small>of proceeds</small>
+          </div>
+        </div>
+        <ul class="meter-list">
+          <li><span>Sale price</span><span>100%</span></li>
+          <li><span>To the artist</span><span id="meterArtist">50%</span></li>
+          <li><span>To <span id="meterCharity">Red Cross</span></span><span id="meterCharityPct">50%</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap contact-inner">
+      <div class="contact-copy reveal">
+        <p class="eyebrow">Enquiries</p>
+        <h2 class="section-title">Acquire a painting</h2>
+        <p class="lede">
+          For availability, pricing, studio visits or commissions,
+          write directly — every message is read.
+        </p>
+        <a class="btn btn-solid" id="mailButton" href="mailto:kudtarkar.parag@gmail.com">Email the studio</a>
+      </div>
+      <div class="contact-card reveal">
+        <h3>Studio notes</h3>
+        <ul>
+          <li><span>Commissions</span><span>Open</span></li>
+          <li><span>Shipping</span><span>Worldwide</span></li>
+          <li><span>Studio visits</span><span>By appointment</span></li>
+        </ul>
+        <p class="contact-fine">
+          Prices on request. Each painting ships stretched, crated and insured.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p class="footer-name">Maitre Kudtarkar</p>
+    <p class="footer-meta">© <span id="year">2026</span> Maitre Kudtarkar. All images are the artist's own.</p>
+    <a class="footer-admin" href="admin/">Studio login</a>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Painting viewer" hidden>
+  <button class="lb-close" id="lbClose" aria-label="Close viewer">✕</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous painting">‹</button>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="Next painting">›</button>
+  <figure class="lb-figure">
+    <div class="lb-image-wrap">
+      <img id="lbImage" alt="">
+    </div>
+    <figcaption class="lb-caption">
+      <div class="lb-text">
+        <h3 id="lbTitle"></h3>
+        <p id="lbMeta"></p>
+        <p id="lbDesc"></p>
+      </div>
+      <div class="lb-side">
+        <span class="badge" id="lbStatus"></span>
+        <a class="btn btn-ghost btn-sm" id="lbEnquire" href="#">Enquire</a>
+        <a class="btn btn-ghost btn-sm lb-donate" id="lbDonate" href="#" target="_blank" rel="noopener noreferrer">Donate</a>
+      </div>
+    </figcaption>
+  </figure>
+</div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
