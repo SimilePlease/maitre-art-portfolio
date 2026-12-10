@@ -247,60 +247,6 @@
     document.getElementById("statAvailable").textContent = visible.filter(function (p) { return p.status === "available"; }).length;
   }
 
-  function fillGiving(site) {
-    var d = (site && site.donation) || {};
-    var section = document.getElementById("giving");
-    if (!section) return;
-    if (d.enabled === false) {
-      section.hidden = true;
-      return;
-    }
-    var pct = Math.max(0, Math.min(100, Number(d.sharePercent) || 0));
-    var charity = d.charityName || "Red Cross";
-
-    document.getElementById("givingShare").textContent = pct + "%";
-    document.getElementById("givingCharity").textContent = charity;
-    document.getElementById("meterPercent").textContent = pct + "%";
-    document.getElementById("meterArtist").textContent = (100 - pct) + "%";
-    document.getElementById("meterCharity").textContent = charity;
-    document.getElementById("meterCharityPct").textContent = pct + "%";
-    if (d.note) document.getElementById("givingNote").textContent = d.note;
-
-    var ring = document.getElementById("ringFill");
-    if (ring) {
-      var circumference = 2 * Math.PI * 86;
-      ring.style.strokeDasharray = circumference;
-      ring.style.strokeDashoffset = circumference;
-      var paint = function () {
-        ring.style.strokeDashoffset = circumference * (1 - pct / 100);
-      };
-      if ("IntersectionObserver" in window) {
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (en) {
-            if (en.isIntersecting) { paint(); io.disconnect(); }
-          });
-        }, { threshold: 0.4 });
-        io.observe(ring);
-      } else {
-        paint();
-      }
-    }
-
-    var donate = document.getElementById("donateButton");
-    if (donate) {
-      if (d.donateUrl) {
-        donate.href = d.donateUrl;
-        donate.target = "_blank";
-        donate.rel = "noopener noreferrer";
-        donate.textContent = "Donate to the " + charity;
-      } else {
-        donate.href = "mailto:" + (site.contactEmail || CONTACT_EMAIL) +
-          "?subject=" + encodeURIComponent("Donation to " + charity);
-        donate.textContent = "Ask about donating";
-      }
-    }
-  }
-
   function initParallax() {
     var art = document.getElementById("heroArt");
     if (!art) return;
@@ -389,11 +335,8 @@
         render();
         fillHero(state.all);
         fillStats(state.all);
-        fillGiving(site);
         if (site.contactEmail) {
           CONTACT_EMAIL = site.contactEmail;
-          var mb = document.getElementById("mailButton");
-          if (mb) mb.href = "mailto:" + site.contactEmail;
         }
       })
       .catch(function (err) {

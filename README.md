@@ -11,12 +11,12 @@ artist edits herself through a private admin page at `/admin/`.
 ## What is in here
 
 ```
-index.html                 homepage: hero, gallery, about, giving, contact
+index.html                 homepage: hero, gallery, about
 404.html                   custom not-found page
 CNAME                      custom domain for GitHub Pages
 sitemap.xml, robots.txt    search engine basics
 data/paintings.json        every painting: title, medium, size, year, note, status, image
-data/site.json             contact email + giving/donation settings
+data/site.json             contact email + donation settings
 assets/css/style.css       all site styling
 assets/js/main.js          gallery rendering, filters, lightbox, giving meter
 assets/paintings/          the image files
@@ -48,25 +48,23 @@ Paste it into the admin page. It is stored in that browser's `localStorage` only
 never sent anywhere except `api.github.com`. Use **Forget this device** on a shared
 computer. Rotate the token if the device is lost.
 
-## Giving
+## Donations
 
-`data/site.json` holds the giving settings, all editable from the admin **Giving** tab:
+The standalone Giving section has been removed from the homepage. Every painting card and
+every lightbox still carries its own donate button, driven by `data/site.json`:
 
 | Field | Meaning |
 | --- | --- |
-| `enabled` | show or hide the Giving section |
+| `enabled` | set to `false` to hide the donate buttons entirely |
 | `sharePercent` | share of each sale forwarded to charity (currently 50) |
-| `charityName` | name shown on the site (currently Red Cross) |
+| `charityName` | name shown on the buttons (currently Red Cross) |
 | `charityUrl` | the charity's website |
 | `donateUrl` | where the donate buttons point |
-| `note` | the small print under the section |
-
-Every painting card and every lightbox carries its own donate button, pointing at
-`donateUrl`. If `donateUrl` is empty the buttons fall back to an email link.
+| `note` | retained for reference; not currently displayed |
 
 **Before going live, confirm two things:** that `donateUrl` is the donation page of the
 Red Cross society she actually intends to support, and that the 50% commitment is one she
-is able to honour and document. The site states it as a commitment to buyers.
+is able to honour and document.
 
 ## Hosting
 
