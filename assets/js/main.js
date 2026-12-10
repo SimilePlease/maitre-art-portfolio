@@ -56,6 +56,7 @@
       card.innerHTML =
         '<div class="card-media" data-index="' + i + '" role="button" tabindex="0" aria-label="View ' + esc(p.title) + '">' +
           '<img src="' + esc(p.image) + '" alt="' + esc(p.title) + (p.year ? ", " + esc(p.year) : "") + '" loading="lazy" decoding="async">' +
+          '<span class="card-index">' + String(i + 1).padStart(2, "0") + "</span>" +
           '<span class="card-view">View work</span>' +
         "</div>" +
         '<div class="card-body">' +
@@ -300,6 +301,31 @@
     }
   }
 
+  function initParallax() {
+    var art = document.getElementById("heroArt");
+    if (!art) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var imgs = art.querySelectorAll(".hero-frame img");
+    if (!imgs.length) return;
+    var ticking = false;
+    function update() {
+      var y = window.scrollY;
+      if (y < 1000) {
+        var shift = Math.min(y * 0.05, 26).toFixed(1);
+        imgs.forEach(function (img) {
+          img.style.transform = "translate3d(0," + shift + "px,0) scale(1.1)";
+        });
+      }
+      ticking = false;
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }, { passive: true });
+  }
+
   function initReveal() {
     var els = document.querySelectorAll(".reveal");
     if (!("IntersectionObserver" in window)) {
@@ -380,6 +406,7 @@
 
   document.getElementById("year").textContent = new Date().getFullYear();
   initHeader();
+  initParallax();
   initReveal();
   load();
 })();
