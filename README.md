@@ -20,14 +20,36 @@ data/site.json             contact email + donation settings
 assets/css/style.css       all site styling
 assets/js/main.js          gallery rendering, filters, lightbox, giving meter
 assets/paintings/          the image files
+assets/about/              photographs of the artist for the About section
 admin/                     the artist's private publishing panel
 .github/workflows/deploy.yml   deploys to GitHub Pages on every push to main
 ```
 
+## Signing in
+
+Open `https://maitre.kudtarkar.life/admin/` and sign in with the static credentials in the
+`AUTH` block at the top of `admin/admin.js`:
+
+| | |
+| --- | --- |
+| Username | `maitre` |
+| Password | `studio2026` |
+
+**Change these before the site is public.** The password is stored as a SHA-256 hash, so
+replace `passHash` with the hash of your new password:
+
+```bash
+node -e "console.log(require('crypto').createHash('sha256').update('your-new-password').digest('hex'))"
+```
+
+This is a client-side gate only. Anyone who reads `admin/admin.js` can see the hash, so it
+keeps casual visitors out but is not real access control. The GitHub token below is what
+actually protects the repository.
+
 ## Publishing a painting
 
 1. Open `https://maitre.kudtarkar.life/admin/`.
-2. Connect once with a GitHub fine-grained token (see below).
+2. Sign in, then connect once with a GitHub fine-grained token (see below).
 3. **Add painting** → drop a photo → fill in title, year, medium, dimensions,
    collection, status and a short note → **Publish**.
 4. GitHub Pages rebuilds in about a minute.
@@ -47,6 +69,13 @@ GitHub → Settings → Developer settings → Personal access tokens → **Fine
 Paste it into the admin page. It is stored in that browser's `localStorage` only and is
 never sent anywhere except `api.github.com`. Use **Forget this device** on a shared
 computer. Rotate the token if the device is lost.
+
+## About photos
+
+The About section shows up to three photographs of Maitre beside the artist statement — the
+first is the large lead image, the next two are squares. Manage them from the admin
+**About photos** tab: add (multiple at once), reorder, edit captions, delete. They are stored
+in `data/site.json` under `about.photos` and the files go to `assets/about/`.
 
 ## Donations
 

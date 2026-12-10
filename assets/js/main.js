@@ -231,11 +231,36 @@
         img.alt = "";
       }
     });
-    var about = document.getElementById("aboutImage");
-    if (about && pool[0]) {
-      about.src = pool[0].image;
-      about.alt = "A painting by Maitre Kudtarkar";
+  }
+
+  function fillAbout(site) {
+    var host = document.getElementById("aboutMedia");
+    if (!host) return;
+    var photos = (site && site.about && site.about.photos) || [];
+    photos = photos.filter(function (p) { return p && p.src; });
+    host.innerHTML = "";
+    if (!photos.length) {
+      host.classList.add("about-media--empty");
+      host.textContent = "Photographs of the artist";
+      return;
     }
+    host.classList.remove("about-media--empty");
+    photos.slice(0, 3).forEach(function (p, i) {
+      var fig = document.createElement("figure");
+      fig.className = "about-photo" + (i === 0 ? " about-photo--lead" : "");
+      var img = document.createElement("img");
+      img.src = p.src;
+      img.alt = p.alt || "Maitre Kudtarkar";
+      img.loading = "lazy";
+      img.decoding = "async";
+      fig.appendChild(img);
+      if (p.caption) {
+        var cap = document.createElement("figcaption");
+        cap.textContent = p.caption;
+        fig.appendChild(cap);
+      }
+      host.appendChild(fig);
+    });
   }
 
   function fillStats(list) {
@@ -335,6 +360,7 @@
         render();
         fillHero(state.all);
         fillStats(state.all);
+        fillAbout(site);
         if (site.contactEmail) {
           CONTACT_EMAIL = site.contactEmail;
         }

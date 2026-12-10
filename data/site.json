@@ -1,5 +1,24 @@
 {
   "contactEmail": "kudtarkar.parag@gmail.com",
+  "about": {
+    "photos": [
+      {
+        "src": "assets/about/about-01.svg",
+        "alt": "Maitre Kudtarkar in the studio",
+        "caption": "In the studio"
+      },
+      {
+        "src": "assets/about/about-02.svg",
+        "alt": "Maitre Kudtarkar at work",
+        "caption": "At work"
+      },
+      {
+        "src": "assets/about/about-03.svg",
+        "alt": "Maitre Kudtarkar",
+        "caption": "The artist"
+      }
+    ]
+  },
   "donation": {
     "enabled": true,
     "sharePercent": 50,

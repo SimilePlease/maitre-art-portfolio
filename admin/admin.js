@@ -2,6 +2,11 @@
   "use strict";
 
   var LS_KEY = "maitre.studio.v1";
+  var SESSION_KEY = "maitre.studio.session";
+  var AUTH = {
+    user: "maitre",
+    passHash: "bee111eca90c948fa76c0147870d9d6e44c7a589a6805292637e9537f941292e"
+  };
   var API = "https://api.github.com";
   var DATA_PATH = "data/paintings.json";
   var SITE_PATH = "data/site.json";
@@ -128,6 +133,7 @@
   }
 
   function showApp() {
+    $("loginView").hidden = true;
     $("connectView").hidden = true;
     $("appView").hidden = false;
     $("signOut").hidden = false;
@@ -137,11 +143,52 @@
   }
 
   function showConnect() {
+    $("loginView").hidden = true;
     $("connectView").hidden = false;
     $("appView").hidden = true;
     $("signOut").hidden = true;
     $("repoPill").hidden = true;
   }
+
+  function showLogin() {
+    $("loginView").hidden = false;
+    $("connectView").hidden = true;
+    $("appView").hidden = true;
+    $("signOut").hidden = true;
+    $("repoPill").hidden = true;
+  }
+
+  function sha256(text) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+    });
+  }
+
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var user = $("loginUser").value.trim();
+    var pass = $("loginPass").value;
+    setStatus("loginStatus", "Checking…");
+    $("loginBtn").disabled = true;
+    sha256(pass)
+      .then(function (hash) {
+        if (user === AUTH.user && hash === AUTH.passHash) {
+          sessionStorage.setItem(SESSION_KEY, "1");
+          $("loginPass").value = "";
+          setStatus("loginStatus", "");
+          if (cfg) showApp();
+          else showConnect();
+        } else {
+          setStatus("loginStatus", "Wrong username or password.", "err");
+        }
+      })
+      .catch(function () {
+        setStatus("loginStatus", "Could not verify. Use HTTPS or localhost.", "err");
+      })
+      .finally(function () { $("loginBtn").disabled = false; });
+  });
 
   $("connectForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -173,18 +220,17 @@
   });
 
   $("signOut").addEventListener("click", function () {
-    localStorage.removeItem(LS_KEY);
-    cfg = null;
-    paintings = [];
-    showConnect();
-    $("token").value = "";
-    setStatus("connectStatus", "");
+    sessionStorage.removeItem(SESSION_KEY);
+    showLogin();
+    $("loginPass").value = "";
+    setStatus("loginStatus", "");
   });
 
   $("forgetBtn").addEventListener("click", function () {
     localStorage.removeItem(LS_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
     cfg = null;
-    showConnect();
+    showLogin();
     toast("This device has been disconnected.");
   });
 
@@ -201,11 +247,13 @@
         siteSha = s.sha;
         siteData = s.text ? JSON.parse(s.text) : {};
         renderList();
+        loadAbout();
         fillGivingForm();
         fillSettingsForm();
       })
       .catch(function (err) {
         $("paintingsSub").textContent = "Could not load: " + err.message;
+        loadAbout();
         toast(err.message, true);
       });
   }
@@ -494,6 +542,175 @@
       });
   });
 
+  /* ---------- about photos ---------- */
+
+  var aboutPhotos = [];
+  var aboutBusy = false;
+
+  function loadAbout() {
+    aboutPhotos = ((siteData.about && siteData.about.photos) || []).slice();
+    renderAbout();
+  }
+
+  function renderAbout() {
+    var list = $("aboutList");
+    list.innerHTML = "";
+    $("aboutEmpty").hidden = aboutPhotos.length > 0;
+    aboutPhotos.forEach(function (p, i) {
+      var el = document.createElement("div");
+      el.className = "item";
+      el.innerHTML =
+        '<div class="item-thumb"><img src="../' + p.src + '" alt="" loading="lazy"></div>' +
+        '<div class="item-main">' +
+          '<input class="caption-input" data-i="' + i + '" type="text" value="' +
+            String(p.caption || "").replace(/"/g, "&quot;") + '" placeholder="Caption (optional)">' +
+          '<p class="item-meta">' + (i === 0 ? "Large photo" : "Small photo") + "</p>" +
+        "</div>" +
+        '<div class="item-actions">' +
+          '<button class="icon-btn" data-act="up" data-i="' + i + '" aria-label="Move up">↑</button>' +
+          '<button class="icon-btn" data-act="down" data-i="' + i + '" aria-label="Move down">↓</button>' +
+          '<button class="icon-btn danger" data-act="del" data-i="' + i + '" aria-label="Delete">✕</button>' +
+        "</div>";
+      list.appendChild(el);
+    });
+  }
+
+  function persistAbout(message) {
+    if (aboutBusy) return;
+    aboutBusy = true;
+    siteData.about = siteData.about || {};
+    siteData.about.photos = aboutPhotos;
+    setStatus("aboutStatus", "Saving…");
+    putFile(SITE_PATH, JSON.stringify(siteData, null, 2) + "\n", siteSha, message || "Update about photos")
+      .then(function (r) {
+        siteSha = r.content.sha;
+        setStatus("aboutStatus", "Saved", "ok");
+        toast("About photos published.");
+      })
+      .catch(function (err) {
+        setStatus("aboutStatus", err.message, "err");
+        toast(err.message, true);
+      })
+      .finally(function () { aboutBusy = false; });
+  }
+
+  function resizeImage(file) {
+    return new Promise(function (resolve, reject) {
+      if (!/^image\//.test(file.type)) return reject(new Error("That file is not an image."));
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var MAX = 1600;
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var scale = Math.min(1, MAX / Math.max(w, h));
+        var cw = Math.round(w * scale), ch = Math.round(h * scale);
+        var canvas = document.createElement("canvas");
+        canvas.width = cw;
+        canvas.height = ch;
+        var ctx = canvas.getContext("2d");
+        ctx.imageSmoothingQuality = "high";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, 0, 0, cw, ch);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (blob) {
+          if (!blob) return reject(new Error("Could not process that image."));
+          var reader = new FileReader();
+          reader.onload = function () {
+            resolve({
+              base64: String(reader.result).split(",")[1],
+              ext: "jpg",
+              width: cw,
+              height: ch,
+              bytes: blob.size
+            });
+          };
+          reader.onerror = function () { reject(new Error("Could not read that image.")); };
+          reader.readAsDataURL(blob);
+        }, "image/jpeg", 0.86);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("That image could not be read."));
+      };
+      img.src = url;
+    });
+  }
+
+  $("aboutAdd").addEventListener("click", function () { $("aboutFile").click(); });
+
+  $("aboutFile").addEventListener("change", function () {
+    var files = Array.prototype.slice.call($("aboutFile").files || []);
+    if (!files.length) return;
+    setStatus("aboutStatus", "Uploading " + files.length + " photo(s)…");
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () {
+        return resizeImage(f).then(function (img) {
+          var name = "about-" + Date.now().toString(36) + "-" +
+            Math.random().toString(36).slice(2, 6) + "." + img.ext;
+          return putBinary("assets/about/" + name, img.base64, "Add about photo").then(function (res) {
+            aboutPhotos.push({ src: res.content.path, alt: "Maitre Kudtarkar", caption: "" });
+          });
+        });
+      });
+    });
+    chain
+      .then(function () {
+        renderAbout();
+        persistAbout("Add about photos");
+      })
+      .catch(function (err) {
+        setStatus("aboutStatus", err.message, "err");
+        toast(err.message, true);
+      })
+      .finally(function () { $("aboutFile").value = ""; });
+  });
+
+  $("aboutList").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    var i = +btn.dataset.i;
+    var act = btn.dataset.act;
+    if (act === "del") {
+      if (!confirm("Remove this photo from the About section?")) return;
+      aboutPhotos.splice(i, 1);
+      renderAbout();
+      return persistAbout("Remove about photo");
+    }
+    if (act === "up" && i > 0) {
+      var a = aboutPhotos.splice(i, 1)[0];
+      aboutPhotos.splice(i - 1, 0, a);
+      renderAbout();
+      return persistAbout("Reorder about photos");
+    }
+    if (act === "down" && i < aboutPhotos.length - 1) {
+      var b = aboutPhotos.splice(i, 1)[0];
+      aboutPhotos.splice(i + 1, 0, b);
+      renderAbout();
+      return persistAbout("Reorder about photos");
+    }
+  });
+
+  $("aboutSave").addEventListener("click", function () {
+    $("aboutList").querySelectorAll(".caption-input").forEach(function (inp) {
+      var i = +inp.dataset.i;
+      if (aboutPhotos[i]) aboutPhotos[i].caption = inp.value.trim();
+    });
+    persistAbout("Update about captions");
+  });
+
+  $("aboutReload").addEventListener("click", function () {
+    getFile(SITE_PATH)
+      .then(function (s) {
+        siteSha = s.sha;
+        siteData = s.text ? JSON.parse(s.text) : {};
+        loadAbout();
+        toast("Reloaded.");
+      })
+      .catch(function (err) { toast(err.message, true); });
+  });
+
   /* ---------- giving ---------- */
 
   function fillGivingForm() {
@@ -563,7 +780,7 @@
     tab.addEventListener("click", function () {
       document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
       tab.classList.add("active");
-      ["paintings", "giving", "settings"].forEach(function (name) {
+      ["paintings", "about", "giving", "settings"].forEach(function (name) {
         $("tab-" + name).hidden = name !== tab.dataset.tab;
       });
     });
@@ -579,8 +796,11 @@
     $("branch").value = saved.branch;
     $("imageDir").value = saved.imageDir || "assets/paintings";
     $("token").value = saved.token;
-    showApp();
+  }
+  if (sessionStorage.getItem(SESSION_KEY) === "1") {
+    if (cfg) showApp();
+    else showConnect();
   } else {
-    showConnect();
+    showLogin();
   }
 })();

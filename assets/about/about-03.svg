@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" width="900" height="900" role="img" aria-label="Placeholder artist photograph">
+  <defs>
+    <linearGradient id="ag2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e8e0d2"/>
+      <stop offset="100%" stop-color="#dccdb6"/>
+    </linearGradient>
+    <filter id="ab2"><feGaussianBlur stdDeviation="18.0"/></filter>
+    <filter id="an2" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="9"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.14"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="900" height="900" fill="url(#ag2)"/>
+  <g filter="url(#ab2)"><ellipse cx="320" cy="222" rx="387" ry="130" fill="#4e463c" opacity="0.17"/><ellipse cx="229" cy="148" rx="179" ry="325" fill="#dccdb6" opacity="0.23"/><ellipse cx="82" cy="381" rx="287" ry="146" fill="#a8845c" opacity="0.27"/><ellipse cx="38" cy="506" rx="252" ry="135" fill="#a8845c" opacity="0.25"/><ellipse cx="849" cy="80" rx="160" ry="408" fill="#4e463c" opacity="0.32"/><ellipse cx="324" cy="208" rx="373" ry="148" fill="#dccdb6" opacity="0.21"/><ellipse cx="321" cy="788" rx="348" ry="329" fill="#4e463c" opacity="0.31"/></g>
+  <rect width="900" height="900" filter="url(#an2)" opacity="0.5"/>
+</svg>

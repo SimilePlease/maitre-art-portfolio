@@ -26,7 +26,29 @@
 
 <main class="shell">
 
-  <section id="connectView" class="panel panel-connect">
+  <section id="loginView" class="panel panel-connect">
+    <h1>Studio login</h1>
+    <p class="sub">
+      Sign in to manage the gallery. Credentials are set in
+      <strong>admin/admin.js</strong>.
+    </p>
+    <form id="loginForm" class="form">
+      <label class="field">
+        <span>Username</span>
+        <input id="loginUser" type="text" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input id="loginPass" type="password" autocomplete="current-password" required>
+      </label>
+      <div class="form-actions">
+        <button class="btn btn-solid" type="submit" id="loginBtn">Sign in</button>
+        <span class="status" id="loginStatus"></span>
+      </div>
+    </form>
+  </section>
+
+  <section id="connectView" class="panel panel-connect" hidden>
     <h1>Connect your studio</h1>
     <p class="sub">
       This page publishes straight to your GitHub repository — there is no server
@@ -72,6 +94,7 @@
   <section id="appView" hidden>
     <div class="tabs" role="tablist">
       <button class="tab active" data-tab="paintings" role="tab">Paintings</button>
+      <button class="tab" data-tab="about" role="tab">About photos</button>
       <button class="tab" data-tab="giving" role="tab">Giving</button>
       <button class="tab" data-tab="settings" role="tab">Settings</button>
     </div>
@@ -89,6 +112,26 @@
       </div>
       <div class="list" id="paintingsList"></div>
       <p class="empty" id="paintingsEmpty" hidden>No paintings yet. Add your first one.</p>
+    </div>
+
+    <div class="tab-panel" id="tab-about" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>About photos</h2>
+          <p class="sub">Photographs of Maitre shown beside the artist statement. The first is the large one; up to three are displayed.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost btn-sm" id="aboutReload">Reload</button>
+          <button class="btn btn-solid btn-sm" id="aboutAdd">Add photo</button>
+        </div>
+      </div>
+      <input type="file" id="aboutFile" accept="image/*" multiple hidden>
+      <div class="list" id="aboutList"></div>
+      <p class="empty" id="aboutEmpty" hidden>No photos yet. Add one.</p>
+      <div class="form-actions">
+        <button class="btn btn-solid btn-sm" id="aboutSave">Save captions</button>
+        <span class="status" id="aboutStatus"></span>
+      </div>
     </div>
 
     <div class="tab-panel" id="tab-giving" hidden>
