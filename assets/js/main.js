@@ -15,12 +15,9 @@
   var lbMeta = document.getElementById("lbMeta");
   var lbDesc = document.getElementById("lbDesc");
   var lbStatus = document.getElementById("lbStatus");
-  var lbEnquire = document.getElementById("lbEnquire");
   var lastFocus = null;
 
   var CONTACT_EMAIL = "kudtarkar.parag@gmail.com";
-  var DONATE_URL = "";
-  var CHARITY = "Red Cross";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -66,10 +63,6 @@
           "</div>" +
           '<div class="card-side">' +
             '<span class="badge ' + esc(p.status || "") + '">' + esc(statusLabel(p.status)) + "</span>" +
-            (DONATE_URL
-              ? '<a class="card-donate" href="' + esc(DONATE_URL) + '" target="_blank" rel="noopener noreferrer" ' +
-                'aria-label="Donate to ' + esc(CHARITY) + '">Donate</a>'
-              : "") +
           "</div>" +
         "</div>";
       grid.appendChild(card);
@@ -133,17 +126,6 @@
     lbDesc.hidden = !p.description;
     lbStatus.textContent = statusLabel(p.status);
     lbStatus.className = "badge " + (p.status || "");
-    lbEnquire.href = "mailto:" + CONTACT_EMAIL +
-      "?subject=" + encodeURIComponent("Enquiry: " + p.title) +
-      "&body=" + encodeURIComponent("Hello Maitre,\n\nI would like to know more about \"" + p.title + "\"" + (p.year ? " (" + p.year + ")" : "") + ".\n\n");
-    var lbd = document.getElementById("lbDonate");
-    if (lbd) {
-      lbd.hidden = !DONATE_URL;
-      if (DONATE_URL) {
-        lbd.href = DONATE_URL;
-        lbd.textContent = "Donate to " + CHARITY;
-      }
-    }
 
     lastFocus = document.activeElement;
     lightbox.hidden = false;
@@ -173,17 +155,6 @@
     lbDesc.hidden = !p.description;
     lbStatus.textContent = statusLabel(p.status);
     lbStatus.className = "badge " + (p.status || "");
-    lbEnquire.href = "mailto:" + CONTACT_EMAIL +
-      "?subject=" + encodeURIComponent("Enquiry: " + p.title) +
-      "&body=" + encodeURIComponent("Hello Maitre,\n\nI would like to know more about \"" + p.title + "\"" + (p.year ? " (" + p.year + ")" : "") + ".\n\n");
-    var lbd = document.getElementById("lbDonate");
-    if (lbd) {
-      lbd.hidden = !DONATE_URL;
-      if (DONATE_URL) {
-        lbd.href = DONATE_URL;
-        lbd.textContent = "Donate to " + CHARITY;
-      }
-    }
   }
 
   document.getElementById("lbClose").addEventListener("click", closeLightbox);
@@ -353,9 +324,6 @@
         var data = res[0] || {};
         var site = res[1] || {};
         state.all = (data.paintings || []).slice();
-        var don = site.donation || {};
-        DONATE_URL = don.enabled === false ? "" : (don.donateUrl || "");
-        CHARITY = don.charityName || "Red Cross";
         buildFilters();
         render();
         fillHero(state.all);

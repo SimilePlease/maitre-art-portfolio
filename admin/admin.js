@@ -137,8 +137,12 @@
     $("connectView").hidden = true;
     $("appView").hidden = false;
     $("signOut").hidden = false;
-    $("repoPill").hidden = false;
-    $("repoPill").textContent = cfg.owner + "/" + cfg.repo + " · " + cfg.branch;
+    if (cfg) {
+      $("repoPill").hidden = false;
+      $("repoPill").textContent = cfg.owner + "/" + cfg.repo + " · " + cfg.branch;
+    } else {
+      $("repoPill").hidden = true;
+    }
     loadAll();
   }
 
@@ -178,8 +182,7 @@
           sessionStorage.setItem(SESSION_KEY, "1");
           $("loginPass").value = "";
           setStatus("loginStatus", "");
-          if (cfg) showApp();
-          else showConnect();
+          showApp();
         } else {
           setStatus("loginStatus", "Wrong username or password.", "err");
         }
@@ -237,6 +240,13 @@
   /* ---------- data ---------- */
 
   function loadAll() {
+    if (!cfg) {
+      renderList();
+      loadAbout();
+      fillSettingsForm();
+      $("paintingsSub").textContent = "Add your repository in Settings to start publishing.";
+      return;
+    }
     $("paintingsSub").textContent = "Loading…";
     Promise.all([getFile(DATA_PATH), getFile(SITE_PATH)])
       .then(function (res) {
@@ -248,7 +258,6 @@
         siteData = s.text ? JSON.parse(s.text) : {};
         renderList();
         loadAbout();
-        fillGivingForm();
         fillSettingsForm();
       })
       .catch(function (err) {
@@ -711,42 +720,15 @@
       .catch(function (err) { toast(err.message, true); });
   });
 
-  /* ---------- giving ---------- */
-
-  function fillGivingForm() {
-    var d = siteData.donation || {};
-    $("gEnabled").checked = d.enabled !== false;
-    $("gShare").value = d.sharePercent != null ? d.sharePercent : 50;
-    $("gName").value = d.charityName || "Red Cross";
-    $("gUrl").value = d.charityUrl || "";
-    $("gDonate").value = d.donateUrl || "";
-    $("gNote").value = d.note || "";
-  }
-
-  $("givingForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (busy) return;
-    busy = true;
-    setStatus("givingStatus", "Saving…");
-    siteData.donation = {
-      enabled: $("gEnabled").checked,
-      sharePercent: Math.max(0, Math.min(100, Number($("gShare").value) || 0)),
-      charityName: $("gName").value.trim() || "Red Cross",
-      charityUrl: $("gUrl").value.trim(),
-      donateUrl: $("gDonate").value.trim(),
-      note: $("gNote").value.trim()
-    };
-    putFile(SITE_PATH, JSON.stringify(siteData, null, 2) + "\n", siteSha, "Update giving settings")
-      .then(function (r) {
-        siteSha = r.content.sha;
-        setStatus("givingStatus", "Saved", "ok");
-        toast("Giving settings published.");
-      })
-      .catch(function (err) {
-        setStatus("givingStatus", err.message, "err");
-        toast(err.message, true);
-      })
-      .finally(function () { busy = false; });
+  $("repoBtn").addEventListener("click", function () {
+    if (cfg) {
+      $("owner").value = cfg.owner;
+      $("repo").value = cfg.repo;
+      $("branch").value = cfg.branch;
+      $("imageDir").value = cfg.imageDir || "assets/paintings";
+      $("token").value = cfg.token;
+    }
+    showConnect();
   });
 
   /* ---------- settings ---------- */
@@ -780,7 +762,7 @@
     tab.addEventListener("click", function () {
       document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
       tab.classList.add("active");
-      ["paintings", "about", "giving", "settings"].forEach(function (name) {
+      ["paintings", "about", "settings"].forEach(function (name) {
         $("tab-" + name).hidden = name !== tab.dataset.tab;
       });
     });
@@ -798,8 +780,7 @@
     $("token").value = saved.token;
   }
   if (sessionStorage.getItem(SESSION_KEY) === "1") {
-    if (cfg) showApp();
-    else showConnect();
+    showApp();
   } else {
     showLogin();
   }

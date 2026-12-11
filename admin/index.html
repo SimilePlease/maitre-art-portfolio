@@ -49,17 +49,17 @@
   </section>
 
   <section id="connectView" class="panel panel-connect" hidden>
-    <h1>Connect your studio</h1>
+    <h1>Repository</h1>
     <p class="sub">
-      This page publishes straight to your GitHub repository — there is no server
-      in between. Paste a fine-grained token with <strong>Contents: Read and write</strong>
-      access to the site repository. It is kept in this browser only.
+      Publishing writes straight to your GitHub repository — there is no server in
+      between. Paste a fine-grained token with <strong>Contents: Read and write</strong>
+      access. It is kept in this browser only.
     </p>
     <form id="connectForm" class="form">
       <div class="row">
         <label class="field">
           <span>GitHub username</span>
-          <input id="owner" type="text" autocomplete="username" placeholder="paragkudtarkar" required>
+          <input id="owner" type="text" autocomplete="username" placeholder="SimilePlease" required>
         </label>
         <label class="field">
           <span>Repository</span>
@@ -78,14 +78,14 @@
       </div>
       <label class="field">
         <span>Personal access token</span>
-        <input id="token" type="password" autocomplete="off" placeholder="github_pat_…" required>
+        <input id="token" type="password" autocomplete="off" placeholder="github_pat_..." required>
       </label>
       <p class="hint">
         Create one at GitHub → Settings → Developer settings → Personal access tokens →
         Fine-grained tokens. Repository access: only this repo. Permissions: Contents → Read and write.
       </p>
       <div class="form-actions">
-        <button class="btn btn-solid" type="submit" id="connectBtn">Connect</button>
+        <button class="btn btn-solid" type="submit" id="connectBtn">Save</button>
         <span class="status" id="connectStatus"></span>
       </div>
     </form>
@@ -95,7 +95,6 @@
     <div class="tabs" role="tablist">
       <button class="tab active" data-tab="paintings" role="tab">Paintings</button>
       <button class="tab" data-tab="about" role="tab">About photos</button>
-      <button class="tab" data-tab="giving" role="tab">Giving</button>
       <button class="tab" data-tab="settings" role="tab">Settings</button>
     </div>
 
@@ -134,54 +133,11 @@
       </div>
     </div>
 
-    <div class="tab-panel" id="tab-giving" hidden>
-      <div class="panel-head">
-        <div>
-          <h2>Giving</h2>
-          <p class="sub">The share of each sale forwarded to charity, and where the donate button points.</p>
-        </div>
-      </div>
-      <form class="form" id="givingForm">
-        <label class="check">
-          <input type="checkbox" id="gEnabled">
-          <span>Show the Giving section on the site</span>
-        </label>
-        <div class="row">
-          <label class="field">
-            <span>Share of proceeds to charity (%)</span>
-            <input id="gShare" type="number" min="0" max="100" step="1" value="50">
-          </label>
-          <label class="field">
-            <span>Charity name</span>
-            <input id="gName" type="text" value="Red Cross">
-          </label>
-        </div>
-        <div class="row">
-          <label class="field">
-            <span>Charity website</span>
-            <input id="gUrl" type="url" placeholder="https://www.redcross.org/">
-          </label>
-          <label class="field">
-            <span>Donate button link</span>
-            <input id="gDonate" type="url" placeholder="https://www.redcross.org/donate/donation.html">
-          </label>
-        </div>
-        <label class="field">
-          <span>Small print under the section</span>
-          <textarea id="gNote" rows="3"></textarea>
-        </label>
-        <div class="form-actions">
-          <button class="btn btn-solid" type="submit">Save giving settings</button>
-          <span class="status" id="givingStatus"></span>
-        </div>
-      </form>
-    </div>
-
     <div class="tab-panel" id="tab-settings" hidden>
       <div class="panel-head">
         <div>
           <h2>Settings</h2>
-          <p class="sub">Contact address used by every enquiry button on the site.</p>
+          <p class="sub">Contact address used by the site.</p>
         </div>
       </div>
       <form class="form" id="settingsForm">
@@ -194,6 +150,11 @@
           <span class="status" id="settingsStatus"></span>
         </div>
       </form>
+      <div class="danger-zone">
+        <h3>Repository</h3>
+        <p class="sub">Where paintings and photos are published. Change the repository or token here.</p>
+        <button class="btn btn-ghost btn-sm" id="repoBtn">Repository settings</button>
+      </div>
       <div class="danger-zone">
         <h3>Disconnect</h3>
         <p class="sub">Removes the token and repository details from this browser.</p>
