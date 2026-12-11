@@ -93,13 +93,6 @@
   </section>
 
   <div id="appView" hidden>
-    <div class="setup-banner" id="setupBanner" hidden>
-      <div>
-        <strong>One-time setup.</strong> Publishing needs a GitHub token in this browser.
-        Your repository details are already filled in — only the token is missing.
-      </div>
-      <button class="btn btn-solid btn-sm" id="setupBtn" type="button">Add token</button>
-    </div>
     <div class="tabs" role="tablist">
       <button class="tab active" data-tab="paintings" role="tab">Paintings</button>
       <button class="tab" data-tab="about" role="tab">About photos</button>
@@ -142,6 +135,13 @@
     </div>
 
     <div class="tab-panel" id="tab-settings" hidden>
+      <div class="setup-banner" id="setupBanner" hidden>
+        <div>
+          <strong>One-time setup.</strong> Publishing needs a GitHub token in this browser.
+          Your repository details are already filled in — only the token is missing.
+        </div>
+        <button class="btn btn-solid btn-sm" id="setupBtn" type="button">Add token</button>
+      </div>
       <div class="panel-head">
         <div>
           <h2>Settings</h2>

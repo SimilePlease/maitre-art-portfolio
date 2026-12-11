@@ -810,8 +810,8 @@
     }
     if (!cfg) {
       setStatus("paintingStatus", "One-time setup: publishing needs your GitHub token. Your photo stays loaded — it is in Settings \u2192 Repository settings.", "err");
-      $("setupBanner").hidden = false;
-      toast("One-time setup: add your GitHub token to publish.", true);
+      document.querySelector(".tab[data-tab='settings']").click();
+      toast("One-time setup: add your GitHub token in Settings.", true);
       return;
     }
 
