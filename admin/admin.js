@@ -10,6 +10,12 @@
   var API = "https://api.github.com";
   var DATA_PATH = "data/paintings.json";
   var SITE_PATH = "data/site.json";
+  var DEFAULT_REPO = {
+    owner: "SimilePlease",
+    repo: "maitre-art-portfolio",
+    branch: "main",
+    imageDir: "assets/paintings"
+  };
 
   var cfg = null;
   var paintings = [];
@@ -127,8 +133,14 @@
       var raw = localStorage.getItem(LS_KEY);
       if (!raw) return null;
       var c = JSON.parse(raw);
-      if (!c || !c.token || !c.owner || !c.repo) return null;
-      return c;
+      if (!c || !c.token) return null;
+      return {
+        owner: c.owner || DEFAULT_REPO.owner,
+        repo: c.repo || DEFAULT_REPO.repo,
+        branch: c.branch || DEFAULT_REPO.branch,
+        imageDir: c.imageDir || DEFAULT_REPO.imageDir,
+        token: c.token
+      };
     } catch (e) { return null; }
   }
 
@@ -244,7 +256,7 @@
       renderList();
       loadAbout();
       fillSettingsForm();
-      $("paintingsSub").textContent = "Add your repository in Settings to start publishing.";
+      $("paintingsSub").textContent = "Paste a token in Settings → Repository settings to start publishing.";
       return;
     }
     $("paintingsSub").textContent = "Loading…";
