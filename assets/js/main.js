@@ -33,7 +33,7 @@
   }
 
   function metaLine(p) {
-    return [p.medium, p.dimensions, p.year].filter(Boolean).join(" · ");
+    return [p.medium, p.dimensions, p.shape, p.year].filter(Boolean).join(" · ");
   }
 
   function render() {

@@ -291,8 +291,6 @@
 
     var collections = {};
     paintings.forEach(function (p) { if (p.collection) collections[p.collection] = 1; });
-    $("collectionList").innerHTML = Object.keys(collections).sort()
-      .map(function (c) { return "<option value=\"" + c.replace(/"/g, "&quot;") + "\">"; }).join("");
 
     paintings.forEach(function (p, i) {
       var el = document.createElement("div");
@@ -355,6 +353,121 @@
       .finally(function () { busy = false; });
   }
 
+  /* ---------- select helpers ---------- */
+
+  var MEDIUM_OPTS = [
+    "Oil on canvas", "Oil on linen", "Oil on board",
+    "Acrylic on canvas", "Acrylic on linen", "Acrylic on board",
+    "Watercolour on paper", "Gouache on paper",
+    "Charcoal on paper", "Ink on paper",
+    "Mixed media on canvas", "Mixed media on paper"
+  ];
+  var COLLECTION_OPTS = [
+    "Landscapes", "Interiors", "Figures", "Portraits",
+    "Still Life", "Abstracts", "Studies"
+  ];
+  var MONTHS = ["January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"];
+
+  function fillFixedSelect(selId, values, current, noneLabel) {
+    var sel = $(selId);
+    sel.innerHTML = "";
+    var none = document.createElement("option");
+    none.value = "";
+    none.textContent = noneLabel;
+    sel.appendChild(none);
+    var list = values.slice();
+    if (current && list.indexOf(current) === -1) list.push(current);
+    list.forEach(function (v) {
+      var el = document.createElement("option");
+      el.value = v;
+      el.textContent = v;
+      sel.appendChild(el);
+    });
+    sel.value = current || "";
+  }
+
+  var monthCalSupported = (function () {
+    var i = document.createElement("input");
+    i.setAttribute("type", "month");
+    return i.type === "month";
+  })();
+
+  function initMonthYear() {
+    if (monthCalSupported) {
+      $("fMonthCal").style.display = "";
+      $("fMonthFallback").style.display = "none";
+      return;
+    }
+    var m = $("fMonth"), y = $("fYear");
+    MONTHS.forEach(function (name) {
+      var o = document.createElement("option");
+      o.value = name;
+      o.textContent = name;
+      m.appendChild(o);
+    });
+    var now = new Date().getFullYear();
+    for (var yy = now + 1; yy >= 1950; yy--) {
+      var o2 = document.createElement("option");
+      o2.value = String(yy);
+      o2.textContent = yy;
+      y.appendChild(o2);
+    }
+  }
+
+  function setMonthYear(value, defYear) {
+    var month = "", year = "";
+    if (!value) {
+      var nowD = new Date();
+      month = MONTHS[nowD.getMonth()];
+      year = String(nowD.getFullYear());
+    } else {
+      var parts = String(value).trim().split(/\s+/);
+      if (parts.length === 2) {
+        var mi = MONTHS.map(function (m) { return m.slice(0, 3).toLowerCase(); })
+          .indexOf(parts[0].slice(0, 3).toLowerCase());
+        if (mi !== -1) month = MONTHS[mi];
+        year = parts[1];
+      } else {
+        year = parts[0];
+      }
+    }
+    if (!/^\d{4}$/.test(year)) year = defYear;
+    if (monthCalSupported) {
+      var mi2 = MONTHS.indexOf(month);
+      $("fMonthCal").value = year
+        ? year + "-" + String(mi2 === -1 ? 1 : mi2 + 1).padStart(2, "0")
+        : "";
+    } else {
+      $("fMonth").value = month;
+      $("fYear").value = year;
+    }
+  }
+
+  function getMonthYear() {
+    if (monthCalSupported) {
+      var v = $("fMonthCal").value;
+      if (!v) return "";
+      var p = v.split("-");
+      var mi = parseInt(p[1], 10) - 1;
+      return (MONTHS[mi] ? MONTHS[mi] + " " : "") + p[0];
+    }
+    var m = $("fMonth").value, y = $("fYear").value;
+    return m && y ? m + " " + y : (y || "");
+  }
+
+  initMonthYear();
+
+  (function initShapeSelect() {
+    var sel = $("fShape");
+    ["", "Circular", "Square", "Rectangle", "Irregular"].forEach(function (v) {
+      var o = document.createElement("option");
+      o.value = v;
+      o.textContent = v === "" ? "— Not set —" : v;
+      sel.appendChild(o);
+    });
+  })();
+
   /* ---------- drawer ---------- */
 
   function openDrawer(painting) {
@@ -365,11 +478,12 @@
     setStatus("paintingStatus", "");
 
     $("fTitle").value = painting ? painting.title || "" : "";
-    $("fYear").value = painting ? painting.year || "" : String(new Date().getFullYear());
-    $("fMedium").value = painting ? painting.medium || "" : "";
+    setMonthYear(painting ? painting.year || "" : "", String(new Date().getFullYear()));
+    fillFixedSelect("fMedium", MEDIUM_OPTS, painting ? painting.medium || "" : "", "— None —");
     $("fDimensions").value = painting ? painting.dimensions || "" : "";
-    $("fCollection").value = painting ? painting.collection || "" : "";
+    fillFixedSelect("fCollection", COLLECTION_OPTS, painting ? painting.collection || "" : "", "— Uncollected —");
     $("fStatus").value = painting ? painting.status || "available" : "available";
+    $("fShape").value = painting ? painting.shape || "" : "";
     $("fDescription").value = painting ? painting.description || "" : "";
     $("fFeatured").checked = painting ? !!painting.featured : false;
     $("fWide").checked = painting ? !!painting.wide : false;
@@ -471,9 +585,23 @@
     });
   }
 
+  var bgRemovalMod = null;
+  function loadBgRemoval() {
+    if (bgRemovalMod) return Promise.resolve(bgRemovalMod);
+    var u = "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm";
+    return (bgRemovalMod = import(u).then(function (m) { return m; })
+      .catch(function (e) {
+        bgRemovalMod = null;
+        throw new Error("no-bg-model");
+      }));
+  }
+
   /* Returns { base64, ext, width, height, bytes, raw }. raw=true means the
-     browser could not decode or convert the file and it is stored as-is. */
-  function processImage(file) {
+     browser could not decode or convert the file and it is stored as-is.
+     ext==="png" implies the background was removed and alpha preserved;
+     if opts.removeBg was set but ext==="jpg", removal was unavailable. */
+  function processImage(file, opts) {
+    opts = opts || {};
     return new Promise(function (resolve, reject) {
       var finishRaw = function () {
         var reader = new FileReader();
@@ -491,57 +619,70 @@
         reader.readAsDataURL(file);
       };
 
-      var resize = function (img) {
-        var w = img.naturalWidth || img.width;
-        var h = img.naturalHeight || img.height;
-        if (!w || !h) return finishRaw();
-        var MAX = 1800;
-        var scale = Math.min(1, MAX / Math.max(w, h));
-        var cw = Math.round(w * scale);
-        var ch = Math.round(h * scale);
-        var canvas = document.createElement("canvas");
-        canvas.width = cw;
-        canvas.height = ch;
-        var ctx = canvas.getContext("2d");
-        ctx.imageSmoothingQuality = "high";
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, cw, ch);
-        ctx.drawImage(img, 0, 0, cw, ch);
-        canvas.toBlob(function (blob) {
-          if (!blob) return finishRaw();
-          var reader = new FileReader();
-          reader.onload = function () {
-            resolve({
-              base64: String(reader.result).split(",")[1],
-              ext: "jpg",
-              width: cw,
-              height: ch,
-              bytes: blob.size,
-              raw: false
-            });
-          };
-          reader.onerror = function () { reject(new Error("Could not read the converted image.")); };
-          reader.readAsDataURL(blob);
-        }, "image/jpeg", 0.86);
+      var resize = function (blob, keepAlpha) {
+        decodeToImage(blob)
+          .then(function (img) {
+            var w = img.naturalWidth || img.width;
+            var h = img.naturalHeight || img.height;
+            if (!w || !h) return finishRaw();
+            var MAX = 1800;
+            var scale = Math.min(1, MAX / Math.max(w, h));
+            var cw = Math.round(w * scale);
+            var ch = Math.round(h * scale);
+            var canvas = document.createElement("canvas");
+            canvas.width = cw;
+            canvas.height = ch;
+            var ctx = canvas.getContext("2d");
+            ctx.imageSmoothingQuality = "high";
+            if (!keepAlpha) {
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, cw, ch);
+            }
+            ctx.drawImage(img, 0, 0, cw, ch);
+            var type = keepAlpha ? "image/png" : "image/jpeg";
+            var q = keepAlpha ? undefined : 0.86;
+            canvas.toBlob(function (out) {
+              if (!out) return finishRaw();
+              var reader = new FileReader();
+              reader.onload = function () {
+                resolve({
+                  base64: String(reader.result).split(",")[1],
+                  ext: keepAlpha ? "png" : "jpg",
+                  width: cw,
+                  height: ch,
+                  bytes: out.size,
+                  raw: false
+                });
+              };
+              reader.onerror = function () { reject(new Error("Could not read the converted image.")); };
+              reader.readAsDataURL(out);
+            }, type, q);
+          })
+          .catch(finishRaw);
       };
 
-      var tryDecode = function () {
-        decodeToImage(file).then(resize).catch(finishRaw);
-      };
-
-      if (HEIC_RE.test(file.name || "") || /^image\/hei[cf]$/i.test(file.type || "")) {
-        loadHeic2any()
+      var convertHeic = function () {
+        return loadHeic2any()
           .then(function () {
-            return window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.92 });
+            return window.heic2any({ blob: file, toType: "image/png" });
           })
-          .then(function (out) {
-            var blob = Array.isArray(out) ? out[0] : out;
-            return decodeToImage(blob).then(resize).catch(finishRaw);
-          })
-          .catch(tryDecode);
-      } else {
-        tryDecode();
-      }
+          .then(function (out) { return Array.isArray(out) ? out[0] : out; });
+      };
+
+      var isHeic = HEIC_RE.test(file.name || "") || /^image\/hei[cf]$/i.test(file.type || "");
+      var prep = isHeic ? convertHeic().catch(function () { return null; }) : Promise.resolve(file);
+
+      prep
+        .then(function (blob) {
+          if (!blob) return finishRaw();
+          if (!opts.removeBg) return resize(blob, false);
+          $("imageHint") && ($("imageHint").textContent = "Removing background… (first use downloads a model)");
+          loadBgRemoval()
+            .then(function (mod) { return mod.removeBackground(blob); })
+            .then(function (cut) { resize(cut, true); })
+            .catch(function () { resize(blob, false); });
+        })
+        .catch(reject);
     });
   }
 
@@ -551,7 +692,7 @@
       return;
     }
     $("imageHint").textContent = "Preparing image…";
-    processImage(file)
+    processImage(file, { removeBg: $("fRemoveBg").checked })
       .then(function (img) {
         pendingImage = {
           base64: img.base64,
@@ -571,12 +712,13 @@
             "JPG, PNG or WebP is recommended.";
           toast("That format will be stored as-is. JPG or PNG is recommended.", true);
         } else {
-          var dataUrl = "data:image/jpeg;base64," + img.base64;
+          var dataUrl = "data:image/" + (img.ext === "png" ? "png" : "jpeg") + ";base64," + img.base64;
           $("preview").src = dataUrl;
           $("preview").hidden = false;
           $("imageHint").textContent =
             img.width + " × " + img.height + " px · " +
-            Math.round(img.bytes / 1024) + " KB after resizing";
+            Math.round(img.bytes / 1024) + " KB after resizing" +
+            (img.ext === "png" ? " · background removed" : "");
         }
       })
       .catch(function (err) {
@@ -623,11 +765,12 @@
         var record = {
           id: existing ? existing.id : "p-" + Date.now().toString(36),
           title: title,
-          year: $("fYear").value.trim(),
-          medium: $("fMedium").value.trim(),
+          year: getMonthYear(),
+          medium: $("fMedium").value,
           dimensions: $("fDimensions").value.trim(),
-          collection: $("fCollection").value.trim(),
+          collection: $("fCollection").value,
           status: $("fStatus").value,
+          shape: $("fShape").value,
           featured: $("fFeatured").checked,
           wide: $("fWide").checked,
           tall: $("fTall").checked,
@@ -717,7 +860,7 @@
 
   function resizeImage(file) {
     if (!isImageFile(file)) return Promise.reject(new Error("That file is not an image."));
-    return processImage(file);
+    return processImage(file, { removeBg: false });
   }
 
   $("aboutAdd").addEventListener("click", function () { $("aboutFile").click(); });

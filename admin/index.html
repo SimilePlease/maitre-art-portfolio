@@ -184,20 +184,29 @@
       </div>
       <p class="hint" id="imageHint"></p>
 
+      <label class="check" style="margin-top:-4px">
+        <input type="checkbox" id="fRemoveBg" checked>
+        <span>Remove the background after upload (runs in the browser; first use downloads a model)</span>
+      </label>
+
       <div class="row">
         <label class="field">
           <span>Title</span>
           <input id="fTitle" type="text" required placeholder="Monsoon Light">
         </label>
         <label class="field">
-          <span>Year</span>
-          <input id="fYear" type="text" placeholder="2025">
+          <span>Month &amp; year</span>
+          <input id="fMonthCal" type="month" style="display:none">
+          <div id="fMonthFallback" style="display:flex; gap:8px">
+            <select id="fMonth" style="flex:1.5"></select>
+            <select id="fYear" style="flex:1"></select>
+          </div>
         </label>
       </div>
       <div class="row">
         <label class="field">
           <span>Medium</span>
-          <input id="fMedium" type="text" placeholder="Oil on canvas">
+          <select id="fMedium"></select>
         </label>
         <label class="field">
           <span>Dimensions</span>
@@ -207,8 +216,7 @@
       <div class="row">
         <label class="field">
           <span>Collection</span>
-          <input id="fCollection" type="text" list="collectionList" placeholder="Landscapes">
-          <datalist id="collectionList"></datalist>
+          <select id="fCollection"></select>
         </label>
         <label class="field">
           <span>Status</span>
@@ -218,6 +226,10 @@
             <option value="sold">Sold</option>
             <option value="studio">In the studio</option>
           </select>
+        </label>
+        <label class="field">
+          <span>Shape</span>
+          <select id="fShape"></select>
         </label>
       </div>
       <label class="field">

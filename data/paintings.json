@@ -12,7 +12,8 @@
       "featured": true,
       "wide": true,
       "description": "Placeholder note — replace this with the artist's own words about the painting. What it was made from, when it was finished, and what she was after.",
-      "image": "assets/paintings/placeholder-01.svg"
+      "image": "assets/paintings/placeholder-01.svg",
+      "shape": "Rectangle"
     },
     {
       "id": "p-002",
@@ -25,7 +26,8 @@
       "featured": true,
       "tall": true,
       "description": "Placeholder note — replace this with the artist's own words about the painting.",
-      "image": "assets/paintings/placeholder-02.svg"
+      "image": "assets/paintings/placeholder-02.svg",
+      "shape": "Rectangle"
     },
     {
       "id": "p-003",
@@ -36,7 +38,8 @@
       "collection": "Landscapes",
       "status": "sold",
       "description": "Placeholder note — replace this with the artist's own words about the painting.",
-      "image": "assets/paintings/placeholder-03.svg"
+      "image": "assets/paintings/placeholder-03.svg",
+      "shape": "Rectangle"
     },
     {
       "id": "p-004",
@@ -47,7 +50,8 @@
       "collection": "Interiors",
       "status": "available",
       "description": "Placeholder note — replace this with the artist's own words about the painting.",
-      "image": "assets/paintings/placeholder-04.svg"
+      "image": "assets/paintings/placeholder-04.svg",
+      "shape": "Square"
     },
     {
       "id": "p-005",
@@ -59,7 +63,8 @@
       "status": "reserved",
       "tall": true,
       "description": "Placeholder note — replace this with the artist's own words about the painting.",
-      "image": "assets/paintings/placeholder-05.svg"
+      "image": "assets/paintings/placeholder-05.svg",
+      "shape": "Irregular"
     },
     {
       "id": "p-006",
@@ -71,7 +76,8 @@
       "status": "available",
       "wide": true,
       "description": "Placeholder note — replace this with the artist's own words about the painting.",
-      "image": "assets/paintings/placeholder-06.svg"
+      "image": "assets/paintings/placeholder-06.svg",
+      "shape": "Rectangle"
     }
   ]
 }
