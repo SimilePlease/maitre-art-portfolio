@@ -204,9 +204,16 @@
     });
   }
 
+  var ROTATE_MS = 1000;
+  var aboutCycleTimer = null;
+
   function fillAbout(site) {
     var host = document.getElementById("aboutMedia");
     if (!host) return;
+    if (aboutCycleTimer) {
+      clearInterval(aboutCycleTimer);
+      aboutCycleTimer = null;
+    }
     var photos = (site && site.about && site.about.photos) || [];
     photos = photos.filter(function (p) { return p && p.src; });
     host.innerHTML = "";
@@ -232,6 +239,22 @@
       }
       host.appendChild(fig);
     });
+
+    var reduced = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var leadImg = host.querySelector(".about-photo--lead img");
+    if (leadImg && photos.length > 1 && !reduced) {
+      var pi = 0;
+      aboutCycleTimer = setInterval(function () {
+        pi = (pi + 1) % photos.length;
+        leadImg.classList.add("fading");
+        setTimeout(function () {
+          leadImg.src = photos[pi].src;
+          leadImg.alt = photos[pi].alt || "Maitre Kudtarkar";
+          leadImg.classList.remove("fading");
+        }, 320);
+      }, ROTATE_MS);
+    }
   }
 
   function fillStats(list) {
