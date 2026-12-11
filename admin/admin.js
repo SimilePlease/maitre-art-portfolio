@@ -912,28 +912,105 @@
     renderAbout();
   }
 
+  var SLOT_TEMPLATE = [
+    { name: "Lead portrait", tip: "Portrait orientation, min 1200 × 1500 px. Shown large — it also rotates every second on the live site." },
+    { name: "Square photo", tip: "Square crop, min 900 × 900 px. Shown small, bottom row left." },
+    { name: "Square photo", tip: "Square crop, min 900 × 900 px. Shown small, bottom row right." }
+  ];
+  var pendingSlot = null;
+
   function renderAbout() {
-    var list = $("aboutList");
-    list.innerHTML = "";
-    $("aboutEmpty").hidden = aboutPhotos.length > 0;
-    aboutPhotos.forEach(function (p, i) {
-      var el = document.createElement("div");
-      el.className = "item";
-      el.innerHTML =
-        '<div class="item-thumb"><img src="../' + p.src + '" alt="" loading="lazy"></div>' +
-        '<div class="item-main">' +
-          '<input class="caption-input" data-i="' + i + '" type="text" value="' +
-            String(p.caption || "").replace(/"/g, "&quot;") + '" placeholder="Caption (optional)">' +
-          '<p class="item-meta">' + (i === 0 ? "Large photo" : "Small photo") + "</p>" +
+    var host = $("photoSlots");
+    if (!host) return;
+    host.innerHTML = "";
+    SLOT_TEMPLATE.forEach(function (tpl, i) {
+      var p = aboutPhotos[i];
+      var slot = document.createElement("div");
+      slot.className = "slot" + (p ? "" : " slot--empty");
+      slot.innerHTML =
+        '<div class="slot-media">' +
+          (p
+            ? '<img src="../' + p.src + '" alt="" loading="lazy">'
+            : '<span class="slot-num">' + (i + 1) + "</span>") +
         "</div>" +
-        '<div class="item-actions">' +
-          '<button class="icon-btn" data-act="up" data-i="' + i + '" aria-label="Move up">↑</button>' +
-          '<button class="icon-btn" data-act="down" data-i="' + i + '" aria-label="Move down">↓</button>' +
-          '<button class="icon-btn danger" data-act="del" data-i="' + i + '" aria-label="Delete">✕</button>' +
+        '<div class="slot-info">' +
+          "<strong>" + (i + 1) + " · " + tpl.name + "</strong>" +
+          '<p class="slot-tip">' + tpl.tip + "</p>" +
+          (p
+            ? '<input class="caption-input" data-i="' + i + '" type="text" value="' +
+                String(p.caption || "").replace(/"/g, "&quot;") + '" placeholder="Caption (optional)">'
+            : "") +
+          '<div class="slot-actions">' +
+            '<button class="btn btn-ghost btn-sm" data-act="replace" data-slot="' + i + '">' +
+              (p ? "Replace" : "Upload") + "</button>" +
+            (p
+              ? '<button class="btn btn-ghost btn-sm danger" data-act="del" data-slot="' + i + '">Remove</button>'
+              : "") +
+          "</div>" +
         "</div>";
-      list.appendChild(el);
+      host.appendChild(slot);
     });
   }
+
+  function slotUpload(slot, file) {
+    if (!cfg) {
+      setStatus("aboutStatus", "Paste your token in Settings \u2192 Repository settings first.", "err");
+      toast("Repository not set up yet \u2014 see Settings.", true);
+      return;
+    }
+    if (!isImageFile(file)) {
+      setStatus("aboutStatus", "That file is not an image.", "err");
+      return;
+    }
+    setStatus("aboutStatus", "Processing slot " + (slot + 1) + "...");
+    resizeImage(file)
+      .then(function (img) {
+        setStatus("aboutStatus", "Uploading slot " + (slot + 1) + "...");
+        var name = "about-" + Date.now().toString(36) + "-" +
+          Math.random().toString(36).slice(2, 6) + "." + img.ext;
+        return putBinary("assets/about/" + name, img.base64, "Add about photo").then(function (res) {
+          aboutPhotos[slot] = {
+            src: res.content.path,
+            alt: "Maitre Kudtarkar",
+            caption: (aboutPhotos[slot] && aboutPhotos[slot].caption) || ""
+          };
+        });
+      })
+      .then(function () {
+        renderAbout();
+        persistAbout("Replace about photo");
+      })
+      .catch(function (err) {
+        setStatus("aboutStatus", err.message, "err");
+        toast(err.message, true);
+      });
+  }
+
+  $("photoSlots").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    var slot = +btn.dataset.slot;
+    if (btn.dataset.act === "replace") {
+      pendingSlot = slot;
+      $("aboutFile").click();
+    } else if (btn.dataset.act === "del") {
+      var p = aboutPhotos[slot];
+      if (!p) return;
+      if (!confirm("Remove the photo in slot " + (slot + 1) + " from the site?\n\nThe image file stays in the repository.")) return;
+      aboutPhotos.splice(slot, 1);
+      renderAbout();
+      persistAbout("Remove about photo");
+    }
+  });
+
+  $("aboutFile").addEventListener("change", function () {
+    var file = ($("aboutFile").files || [])[0];
+    $("aboutFile").value = "";
+    if (!file) return;
+    var slot = pendingSlot === null ? 0 : pendingSlot;
+    pendingSlot = null;
+    slotUpload(slot, file);
+  });
 
   function persistAbout(message) {
     if (aboutBusy) return;
@@ -959,71 +1036,11 @@
     return processImage(file, { removeBg: false, max: 1200 });
   }
 
-  $("aboutAdd").addEventListener("click", function () { $("aboutFile").click(); });
+  /* slot uploads are wired below renderAbout */
 
-$("aboutFile").addEventListener("change", function () {
-    var files = Array.prototype.slice.call($("aboutFile").files || []);
-    if (!files.length) return;
-    if (!cfg) {
-      setStatus("aboutStatus", "Paste your token in Settings \u2192 Repository settings first.", "err");
-      toast("Repository not set up yet \u2014 see Settings.", true);
-      $("aboutFile").value = "";
-      return;
-    }
-    setStatus("aboutStatus", "Uploading " + files.length + " photo(s)...");
-    var chain = Promise.resolve();
-    files.forEach(function (f, fi) {
-      chain = chain.then(function () {
-        setStatus("aboutStatus", "Processing photo " + (fi + 1) + " of " + files.length + "…");
-        return resizeImage(f).then(function (img) {
-          setStatus("aboutStatus", "Uploading photo " + (fi + 1) + " of " + files.length + "…");
-          var name = "about-" + Date.now().toString(36) + "-" +
-            Math.random().toString(36).slice(2, 6) + "." + img.ext;
-          return putBinary("assets/about/" + name, img.base64, "Add about photo").then(function (res) {
-            aboutPhotos.push({ src: res.content.path, alt: "Maitre Kudtarkar", caption: "" });
-          });
-        });
-      });
-    });
-    chain
-      .then(function () {
-        renderAbout();
-        persistAbout("Add about photos");
-      })
-      .catch(function (err) {
-        setStatus("aboutStatus", err.message, "err");
-        toast(err.message, true);
-      })
-      .finally(function () { $("aboutFile").value = ""; });
-  });
-
-  $("aboutList").addEventListener("click", function (e) {
-    var btn = e.target.closest("button[data-act]");
-    if (!btn) return;
-    var i = +btn.dataset.i;
-    var act = btn.dataset.act;
-    if (act === "del") {
-      if (!confirm("Remove this photo from the About section?")) return;
-      aboutPhotos.splice(i, 1);
-      renderAbout();
-      return persistAbout("Remove about photo");
-    }
-    if (act === "up" && i > 0) {
-      var a = aboutPhotos.splice(i, 1)[0];
-      aboutPhotos.splice(i - 1, 0, a);
-      renderAbout();
-      return persistAbout("Reorder about photos");
-    }
-    if (act === "down" && i < aboutPhotos.length - 1) {
-      var b = aboutPhotos.splice(i, 1)[0];
-      aboutPhotos.splice(i + 1, 0, b);
-      renderAbout();
-      return persistAbout("Reorder about photos");
-    }
-  });
 
   $("aboutSave").addEventListener("click", function () {
-    $("aboutList").querySelectorAll(".caption-input").forEach(function (inp) {
+    $("photoSlots").querySelectorAll(".caption-input").forEach(function (inp) {
       var i = +inp.dataset.i;
       if (aboutPhotos[i]) aboutPhotos[i].caption = inp.value.trim();
     });

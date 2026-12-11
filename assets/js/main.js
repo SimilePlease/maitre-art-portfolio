@@ -348,9 +348,9 @@
       })
       .catch(function (err) {
         console.error("Could not load the art:", err);
-        galleryNote.textContent = "Gallery unavailable";
+        galleryNote.textContent = "";
         emptyState.hidden = false;
-        emptyState.textContent = "The gallery could not be loaded. Please refresh, or write to the studio directly.";
+        emptyState.textContent = "Refresh to load the gallery.";
       });
   }
 

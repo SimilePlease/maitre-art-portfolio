@@ -117,17 +117,15 @@
     <div class="tab-panel" id="tab-about" hidden>
       <div class="panel-head">
         <div>
-          <h2>About photos</h2>
-          <p class="sub">Photographs of Maitre shown beside the artist statement. The first is the large one; up to three are displayed.</p>
+          <h2>Profile photos</h2>
+          <p class="sub">Three fixed slots shown beside the artist statement. Slot 1 is the large photo (it also rotates on the live site); slots 2 and 3 are the two squares.</p>
         </div>
         <div class="head-actions">
           <button class="btn btn-ghost btn-sm" id="aboutReload">Reload</button>
-          <button class="btn btn-solid btn-sm" id="aboutAdd">Add photo</button>
         </div>
       </div>
-      <input type="file" id="aboutFile" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.webp,.bmp,.gif,.jpg,.jpeg,.png,.svg" multiple hidden>
-      <div class="list" id="aboutList"></div>
-      <p class="empty" id="aboutEmpty" hidden>No photos yet. Add one.</p>
+      <div class="photo-slots" id="photoSlots"></div>
+      <input type="file" id="aboutFile" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.webp,.bmp,.gif,.jpg,.jpeg,.png,.svg" hidden>
       <div class="form-actions">
         <button class="btn btn-solid btn-sm" id="aboutSave">Save captions</button>
         <span class="status" id="aboutStatus"></span>
