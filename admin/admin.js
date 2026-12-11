@@ -429,60 +429,160 @@
     if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
   });
 
+  var IMG_EXT_RE = /\.(jpe?g|png|gif|bmp|webp|avif|heic|heif|tif|tiff|svg)$/i;
+  var HEIC_RE = /\.hei[cf]$/i;
+
+  function isImageFile(file) {
+    return /^image\//.test(file.type) || IMG_EXT_RE.test(file.name || "");
+  }
+
+  function extFromName(name) {
+    var m = /\.([a-z0-9]+)$/i.exec(name || "");
+    return m ? m[1].toLowerCase() : "jpg";
+  }
+
+  var heic2anyLoading = null;
+  function loadHeic2any() {
+    if (window.heic2any) return Promise.resolve();
+    if (heic2anyLoading) return heic2anyLoading;
+    heic2anyLoading = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+      s.onload = resolve;
+      s.onerror = function () {
+        heic2anyLoading = null;
+        reject(new Error("no-heic-converter"));
+      };
+      document.head.appendChild(s);
+    });
+    return heic2anyLoading;
+  }
+
+  function decodeToImage(blob) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("decode-failed"));
+      };
+      img.src = url;
+    });
+  }
+
+  /* Returns { base64, ext, width, height, bytes, raw }. raw=true means the
+     browser could not decode or convert the file and it is stored as-is. */
+  function processImage(file) {
+    return new Promise(function (resolve, reject) {
+      var finishRaw = function () {
+        var reader = new FileReader();
+        reader.onload = function () {
+          resolve({
+            base64: String(reader.result).split(",")[1],
+            ext: extFromName(file.name),
+            width: 0,
+            height: 0,
+            bytes: file.size,
+            raw: true
+          });
+        };
+        reader.onerror = function () { reject(new Error("Could not read that file.")); };
+        reader.readAsDataURL(file);
+      };
+
+      var resize = function (img) {
+        var w = img.naturalWidth || img.width;
+        var h = img.naturalHeight || img.height;
+        if (!w || !h) return finishRaw();
+        var MAX = 1800;
+        var scale = Math.min(1, MAX / Math.max(w, h));
+        var cw = Math.round(w * scale);
+        var ch = Math.round(h * scale);
+        var canvas = document.createElement("canvas");
+        canvas.width = cw;
+        canvas.height = ch;
+        var ctx = canvas.getContext("2d");
+        ctx.imageSmoothingQuality = "high";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, 0, 0, cw, ch);
+        canvas.toBlob(function (blob) {
+          if (!blob) return finishRaw();
+          var reader = new FileReader();
+          reader.onload = function () {
+            resolve({
+              base64: String(reader.result).split(",")[1],
+              ext: "jpg",
+              width: cw,
+              height: ch,
+              bytes: blob.size,
+              raw: false
+            });
+          };
+          reader.onerror = function () { reject(new Error("Could not read the converted image.")); };
+          reader.readAsDataURL(blob);
+        }, "image/jpeg", 0.86);
+      };
+
+      var tryDecode = function () {
+        decodeToImage(file).then(resize).catch(finishRaw);
+      };
+
+      if (HEIC_RE.test(file.name || "") || /^image\/hei[cf]$/i.test(file.type || "")) {
+        loadHeic2any()
+          .then(function () {
+            return window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.92 });
+          })
+          .then(function (out) {
+            var blob = Array.isArray(out) ? out[0] : out;
+            return decodeToImage(blob).then(resize).catch(finishRaw);
+          })
+          .catch(tryDecode);
+      } else {
+        tryDecode();
+      }
+    });
+  }
+
   function handleFile(file) {
-    if (!/^image\//.test(file.type)) {
+    if (!isImageFile(file)) {
       toast("That file is not an image.", true);
       return;
     }
     $("imageHint").textContent = "Preparing image…";
-    var url = URL.createObjectURL(file);
-    var img = new Image();
-    img.onload = function () {
-      var MAX = 1800;
-      var w = img.naturalWidth;
-      var h = img.naturalHeight;
-      var scale = Math.min(1, MAX / Math.max(w, h));
-      var cw = Math.round(w * scale);
-      var ch = Math.round(h * scale);
-      var canvas = document.createElement("canvas");
-      canvas.width = cw;
-      canvas.height = ch;
-      var ctx = canvas.getContext("2d");
-      ctx.imageSmoothingQuality = "high";
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, cw, ch);
-      ctx.drawImage(img, 0, 0, cw, ch);
-      canvas.toBlob(function (blob) {
-        if (!blob) {
-          toast("Could not process that image.", true);
-          return;
-        }
-        var reader = new FileReader();
-        reader.onload = function () {
-          var dataUrl = String(reader.result);
-          pendingImage = {
-            base64: dataUrl.split(",")[1],
-            ext: "jpg",
-            width: cw,
-            height: ch,
-            bytes: blob.size
-          };
+    processImage(file)
+      .then(function (img) {
+        pendingImage = {
+          base64: img.base64,
+          ext: img.ext,
+          width: img.width,
+          height: img.height,
+          bytes: img.bytes
+        };
+        $("dropInner").hidden = !img.raw;
+        if (img.raw) {
+          $("preview").hidden = true;
+          $("preview").removeAttribute("src");
+          $("imageHint").textContent =
+            "Stored as original " + img.ext.toUpperCase() +
+            " (" + Math.round(img.bytes / 1024) + " KB). This format could not be " +
+            "converted in this browser, so some visitors may not see it — " +
+            "JPG, PNG or WebP is recommended.";
+          toast("That format will be stored as-is. JPG or PNG is recommended.", true);
+        } else {
+          var dataUrl = "data:image/jpeg;base64," + img.base64;
           $("preview").src = dataUrl;
           $("preview").hidden = false;
-          $("dropInner").hidden = true;
           $("imageHint").textContent =
-            cw + " × " + ch + " px · " + Math.round(blob.size / 1024) + " KB after resizing";
-        };
-        reader.readAsDataURL(blob);
-      }, "image/jpeg", 0.86);
-      URL.revokeObjectURL(url);
-    };
-    img.onerror = function () {
-      URL.revokeObjectURL(url);
-      toast("That image could not be read. Try a JPG or PNG.", true);
-      $("imageHint").textContent = "";
-    };
-    img.src = url;
+            img.width + " × " + img.height + " px · " +
+            Math.round(img.bytes / 1024) + " KB after resizing";
+        }
+      })
+      .catch(function (err) {
+        toast(err.message, true);
+        $("imageHint").textContent = "";
+      });
   }
 
   /* ---------- save painting ---------- */
@@ -616,46 +716,8 @@
   }
 
   function resizeImage(file) {
-    return new Promise(function (resolve, reject) {
-      if (!/^image\//.test(file.type)) return reject(new Error("That file is not an image."));
-      var url = URL.createObjectURL(file);
-      var img = new Image();
-      img.onload = function () {
-        var MAX = 1600;
-        var w = img.naturalWidth, h = img.naturalHeight;
-        var scale = Math.min(1, MAX / Math.max(w, h));
-        var cw = Math.round(w * scale), ch = Math.round(h * scale);
-        var canvas = document.createElement("canvas");
-        canvas.width = cw;
-        canvas.height = ch;
-        var ctx = canvas.getContext("2d");
-        ctx.imageSmoothingQuality = "high";
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, cw, ch);
-        ctx.drawImage(img, 0, 0, cw, ch);
-        URL.revokeObjectURL(url);
-        canvas.toBlob(function (blob) {
-          if (!blob) return reject(new Error("Could not process that image."));
-          var reader = new FileReader();
-          reader.onload = function () {
-            resolve({
-              base64: String(reader.result).split(",")[1],
-              ext: "jpg",
-              width: cw,
-              height: ch,
-              bytes: blob.size
-            });
-          };
-          reader.onerror = function () { reject(new Error("Could not read that image.")); };
-          reader.readAsDataURL(blob);
-        }, "image/jpeg", 0.86);
-      };
-      img.onerror = function () {
-        URL.revokeObjectURL(url);
-        reject(new Error("That image could not be read."));
-      };
-      img.src = url;
-    });
+    if (!isImageFile(file)) return Promise.reject(new Error("That file is not an image."));
+    return processImage(file);
   }
 
   $("aboutAdd").addEventListener("click", function () { $("aboutFile").click(); });
