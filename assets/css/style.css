@@ -534,12 +534,9 @@ a { color: inherit; text-decoration: none; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 1s var(--ease);
+  transition: transform 1s var(--ease), opacity 0.4s var(--ease);
 }
-.about-photo--lead img {
-  transition: transform 1s var(--ease), opacity 0.32s var(--ease);
-}
-.about-photo--lead img.fading { opacity: 0; }
+.about-photo img.fading { opacity: 0; }
 .about-photo:hover img { transform: scale(1.04); }
 .about-photo--lead { grid-row: span 2; }
 .about-photo:not(.about-photo--lead) { aspect-ratio: 1 / 1; }
