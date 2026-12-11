@@ -49,7 +49,7 @@ actually protects the repository.
 ## Publishing a painting
 
 1. Open `https://maitre.kudtarkar.life/admin/`.
-2. Sign in, then connect once with a GitHub fine-grained token (see below).
+2. Sign in, then open **Settings → Repository settings** once to add the GitHub token (see below).
 3. **Add painting** → drop a photo → fill in title, year, medium, dimensions,
    collection, status and a short note → **Publish**.
 4. GitHub Pages rebuilds in about a minute.
@@ -70,6 +70,21 @@ Paste it into the admin page. It is stored in that browser's `localStorage` only
 never sent anywhere except `api.github.com`. Use **Forget this device** on a shared
 computer. Rotate the token if the device is lost.
 
+## Repository settings
+
+Publishing writes straight to GitHub from the browser, so it needs a credential with write
+access. Open **Settings → Repository settings** and fill in the owner, repository, branch,
+images folder and token. It is stored in that browser's `localStorage` only and is never
+sent anywhere except `api.github.com`.
+
+GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens**
+→ Generate new token.
+
+- Repository access: **Only select repositories** → this repository.
+- Permissions: **Contents → Read and write**.
+
+Use **Forget this device** on a shared computer. Rotate the token if the device is lost.
+
 ## About photos
 
 The About section shows up to three photographs of Maitre beside the artist statement — the
@@ -77,23 +92,11 @@ first is the large lead image, the next two are squares. Manage them from the ad
 **About photos** tab: add (multiple at once), reorder, edit captions, delete. They are stored
 in `data/site.json` under `about.photos` and the files go to `assets/about/`.
 
-## Donations
+## No commerce
 
-The standalone Giving section has been removed from the homepage. Every painting card and
-every lightbox still carries its own donate button, driven by `data/site.json`:
-
-| Field | Meaning |
-| --- | --- |
-| `enabled` | set to `false` to hide the donate buttons entirely |
-| `sharePercent` | share of each sale forwarded to charity (currently 50) |
-| `charityName` | name shown on the buttons (currently Red Cross) |
-| `charityUrl` | the charity's website |
-| `donateUrl` | where the donate buttons point |
-| `note` | retained for reference; not currently displayed |
-
-**Before going live, confirm two things:** that `donateUrl` is the donation page of the
-Red Cross society she actually intends to support, and that the 50% commitment is one she
-is able to honour and document.
+The site has no buy, enquire or donate options. Paintings are presented as a portfolio
+only; the status badge (Available / Reserved / Sold) is descriptive metadata the artist
+controls, not a purchase path.
 
 ## Hosting
 
