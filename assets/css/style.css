@@ -801,7 +801,7 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   gap: 26px;
   width: max-content;
-  animation: marquee 42s linear infinite;
+  animation: marquee 84s linear infinite;
 }
 .marquee-track span {
   font-family: var(--serif);
