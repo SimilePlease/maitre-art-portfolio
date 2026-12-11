@@ -418,6 +418,67 @@ a { color: inherit; text-decoration: none; }
 .slot-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
 .caption-input { width: 100%; }
 
+.slot-count {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  background: rgba(247, 244, 236, 0.92);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 3px 9px;
+  color: var(--ink-soft);
+}
+.slot-media { position: relative; }
+.slot--empty .slot-count { display: none; }
+.slot-pool {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 4px 0 6px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.pool-thumb {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.pool-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pool-x {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 18, 15, 0.72);
+  color: #f7f4ec;
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pool-x:hover { background: var(--err, #a33a2c); }
+.pool-caption {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--card);
+  font: inherit;
+  font-size: 10px;
+  padding: 4px 6px;
+  color: var(--ink);
+}
+.slot-actions .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
 @media (max-width: 860px) {
   .photo-slots { grid-template-columns: 1fr; }
   .slot--empty .slot-media { aspect-ratio: 16 / 9; }

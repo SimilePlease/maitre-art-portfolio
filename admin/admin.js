@@ -908,14 +908,23 @@
   var aboutBusy = false;
 
   function loadAbout() {
-    aboutPhotos = ((siteData.about && siteData.about.photos) || []).slice();
+    var a = (siteData && siteData.about) || {};
+    if (a.pools && a.pools.length) {
+      aboutPhotos = [0, 1, 2].map(function (i) {
+        return ((a.pools[i] || [])).filter(function (p) { return p && p.src; });
+      });
+    } else {
+      var flat = (a.photos || []).filter(function (p) { return p && p.src; });
+      aboutPhotos = [0, 1, 2].map(function (i) { return flat[i] ? [flat[i]] : []; });
+    }
     renderAbout();
   }
 
+  var MAX_PER_SLOT = 20;
   var SLOT_TEMPLATE = [
-    { name: "Lead portrait", tip: "Portrait orientation, min 1200 × 1500 px. Shown large — it also rotates every second on the live site." },
-    { name: "Square photo", tip: "Square crop, min 900 × 900 px. Shown small, bottom row left." },
-    { name: "Square photo", tip: "Square crop, min 900 × 900 px. Shown small, bottom row right." }
+    { name: "Lead portrait", tip: "Portrait orientation, min 1200 × 1500 px. Add up to " + MAX_PER_SLOT + " photos — the slot cycles through them on the live site." },
+    { name: "Square photo", tip: "Square crop, min 900 × 900 px. Add up to " + MAX_PER_SLOT + "; shown small, bottom row left." },
+    { name: "Square photo", tip: "Square crop, min 900 × 900 px. Add up to " + MAX_PER_SLOT + "; shown small, bottom row right." }
   ];
   var pendingSlot = null;
 
@@ -924,65 +933,94 @@
     if (!host) return;
     host.innerHTML = "";
     SLOT_TEMPLATE.forEach(function (tpl, i) {
-      var p = aboutPhotos[i];
+      var pool = aboutPhotos[i] || [];
+      var full = pool.length >= MAX_PER_SLOT;
       var slot = document.createElement("div");
-      slot.className = "slot" + (p ? "" : " slot--empty");
+      slot.className = "slot" + (pool.length ? "" : " slot--empty");
       slot.innerHTML =
         '<div class="slot-media">' +
-          (p
-            ? '<img src="../' + p.src + '" alt="" loading="lazy">'
+          (pool.length
+            ? '<img src="../' + pool[0].src + '" alt="" loading="lazy">'
             : '<span class="slot-num">' + (i + 1) + "</span>") +
+          '<span class="slot-count">' + pool.length + " / " + MAX_PER_SLOT + "</span>" +
         "</div>" +
         '<div class="slot-info">' +
           "<strong>" + (i + 1) + " · " + tpl.name + "</strong>" +
           '<p class="slot-tip">' + tpl.tip + "</p>" +
-          (p
-            ? '<input class="caption-input" data-i="' + i + '" type="text" value="' +
-                String(p.caption || "").replace(/"/g, "&quot;") + '" placeholder="Caption (optional)">'
-            : "") +
+          (pool.length ? renderPool(pool, i) : "") +
           '<div class="slot-actions">' +
-            '<button class="btn btn-ghost btn-sm" data-act="replace" data-slot="' + i + '">' +
-              (p ? "Replace" : "Upload") + "</button>" +
-            (p
-              ? '<button class="btn btn-ghost btn-sm danger" data-act="del" data-slot="' + i + '">Remove</button>'
-              : "") +
+            '<button class="btn btn-ghost btn-sm" data-act="add" data-slot="' + i + '"' +
+              (full ? " disabled" : "") + ">" +
+              (pool.length ? (full ? "Slot full" : "Add photos") : "Upload") + "</button>" +
           "</div>" +
         "</div>";
       host.appendChild(slot);
     });
   }
 
-  function slotUpload(slot, file) {
+  function renderPool(pool, slot) {
+    var out = '<div class="slot-pool">';
+    pool.forEach(function (p, i) {
+      out +=
+        '<div class="pool-item">' +
+          '<div class="pool-thumb"><img src="../' + p.src + '" alt="" loading="lazy">' +
+            '<button class="pool-x" data-act="del-photo" data-slot="' + slot + '" data-i="' + i + '" aria-label="Remove">✕</button></div>' +
+          '<input class="pool-caption" data-slot="' + slot + '" data-i="' + i + '" type="text" value="' +
+            String(p.caption || "").replace(/"/g, "&quot;") + '" placeholder="Caption…">' +
+        "</div>";
+    });
+    return out + "</div>";
+  }
+
+  function slotUpload(slot, fileList) {
     if (!cfg) {
       setStatus("aboutStatus", "Paste your token in Settings \u2192 Repository settings first.", "err");
       toast("Repository not set up yet \u2014 see Settings.", true);
       return;
     }
-    if (!isImageFile(file)) {
-      setStatus("aboutStatus", "That file is not an image.", "err");
+    var files = Array.prototype.slice.call(fileList || []).filter(isImageFile);
+    if (!files.length) {
+      setStatus("aboutStatus", "No image files in that selection.", "err");
       return;
     }
-    setStatus("aboutStatus", "Processing slot " + (slot + 1) + "...");
-    resizeImage(file)
-      .then(function (img) {
-        setStatus("aboutStatus", "Uploading slot " + (slot + 1) + "...");
-        var name = "about-" + Date.now().toString(36) + "-" +
-          Math.random().toString(36).slice(2, 6) + "." + img.ext;
-        return putBinary("assets/about/" + name, img.base64, "Add about photo").then(function (res) {
-          aboutPhotos[slot] = {
-            src: res.content.path,
-            alt: "Maitre Kudtarkar",
-            caption: (aboutPhotos[slot] && aboutPhotos[slot].caption) || ""
-          };
+    aboutPhotos[slot] = aboutPhotos[slot] || [];
+    var room = MAX_PER_SLOT - aboutPhotos[slot].length;
+    if (room <= 0) {
+      setStatus("aboutStatus", "Slot " + (slot + 1) + " is full (" + MAX_PER_SLOT + " photos). Remove one to add another.", "err");
+      return;
+    }
+    if (files.length > room) {
+      files = files.slice(0, room);
+      toast("Slot holds " + MAX_PER_SLOT + " \u2014 added the first " + room + ".", true);
+    }
+    var chain = Promise.resolve();
+    files.forEach(function (f, fi) {
+      chain = chain.then(function () {
+        setStatus("aboutStatus", "Processing photo " + (fi + 1) + " of " + files.length + "…");
+        return resizeImage(f).then(function (img) {
+          setStatus("aboutStatus", "Uploading photo " + (fi + 1) + " of " + files.length + "…");
+          var name = "about-" + Date.now().toString(36) + "-" +
+            Math.random().toString(36).slice(2, 6) + "." + img.ext;
+          return putBinary("assets/about/" + name, img.base64, "Add about photo").then(function (res) {
+            aboutPhotos[slot].push({
+              src: res.content.path,
+              alt: "Maitre Kudtarkar",
+              caption: ""
+            });
+          });
         });
-      })
+      });
+    });
+    chain
       .then(function () {
         renderAbout();
-        persistAbout("Replace about photo");
+        persistAbout("Add " + files.length + " about photo(s)");
+        setStatus("aboutStatus", "Added " + files.length + " photo(s) to slot " + (slot + 1) + ".", "ok");
       })
       .catch(function (err) {
         setStatus("aboutStatus", err.message, "err");
         toast(err.message, true);
+        renderAbout();
       });
   }
 
@@ -990,34 +1028,38 @@
     var btn = e.target.closest("[data-act]");
     if (!btn) return;
     var slot = +btn.dataset.slot;
-    if (btn.dataset.act === "replace") {
+    if (btn.dataset.act === "add") {
       pendingSlot = slot;
       $("aboutFile").click();
-    } else if (btn.dataset.act === "del") {
-      var p = aboutPhotos[slot];
-      if (!p) return;
-      if (!confirm("Remove the photo in slot " + (slot + 1) + " from the site?\n\nThe image file stays in the repository.")) return;
-      aboutPhotos.splice(slot, 1);
+    } else if (btn.dataset.act === "del-photo") {
+      var i = +btn.dataset.i;
+      if (!aboutPhotos[slot] || !aboutPhotos[slot][i]) return;
+      if (!confirm("Remove this photo from slot " + (slot + 1) + "?\n\nThe image file stays in the repository.")) return;
+      aboutPhotos[slot].splice(i, 1);
       renderAbout();
       persistAbout("Remove about photo");
     }
   });
 
   $("aboutFile").addEventListener("change", function () {
-    var file = ($("aboutFile").files || [])[0];
-    $("aboutFile").value = "";
-    if (!file) return;
+    var files = $("aboutFile").files;
     var slot = pendingSlot === null ? 0 : pendingSlot;
     pendingSlot = null;
-    slotUpload(slot, file);
+    if (!files || !files.length) return;
+    var list = Array.prototype.slice.call(files);
+    $("aboutFile").value = "";
+    slotUpload(slot, list);
   });
 
   function persistAbout(message) {
     if (aboutBusy) return;
     aboutBusy = true;
     siteData.about = siteData.about || {};
-    siteData.about.photos = aboutPhotos;
-    setStatus("aboutStatus", "Saving…");
+    siteData.about.pools = aboutPhotos;
+    siteData.about.photos = aboutPhotos
+      .map(function (pool) { return pool[0]; })
+      .filter(Boolean);
+    setStatus("aboutStatus", "Saving...");
     putFile(SITE_PATH, JSON.stringify(siteData, null, 2) + "\n", siteSha, message || "Update about photos")
       .then(function (r) {
         siteSha = r.content.sha;
@@ -1040,9 +1082,9 @@
 
 
   $("aboutSave").addEventListener("click", function () {
-    $("photoSlots").querySelectorAll(".caption-input").forEach(function (inp) {
-      var i = +inp.dataset.i;
-      if (aboutPhotos[i]) aboutPhotos[i].caption = inp.value.trim();
+    $("photoSlots").querySelectorAll(".pool-caption").forEach(function (inp) {
+      var s = +inp.dataset.slot, i = +inp.dataset.i;
+      if (aboutPhotos[s] && aboutPhotos[s][i]) aboutPhotos[s][i].caption = inp.value.trim();
     });
     persistAbout("Update about captions");
   });

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="admin.css?v=7">
 </head>
 <body>
 
@@ -95,7 +95,7 @@
   <div id="appView" hidden>
     <div class="tabs" role="tablist">
       <button class="tab active" data-tab="paintings" role="tab">Art</button>
-      <button class="tab" data-tab="about" role="tab">About photos</button>
+      <button class="tab" data-tab="about" role="tab">Profile photos</button>
       <button class="tab" data-tab="settings" role="tab">Settings</button>
     </div>
 
@@ -118,14 +118,14 @@
       <div class="panel-head">
         <div>
           <h2>Profile photos</h2>
-          <p class="sub">Three fixed slots shown beside the artist statement. Slot 1 is the large photo (it also rotates on the live site); slots 2 and 3 are the two squares.</p>
+          <p class="sub">Up to 20 photos per slot. On the live site each slot cycles through its own photos every 3 seconds.</p>
         </div>
         <div class="head-actions">
           <button class="btn btn-ghost btn-sm" id="aboutReload">Reload</button>
         </div>
       </div>
       <div class="photo-slots" id="photoSlots"></div>
-      <input type="file" id="aboutFile" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.webp,.bmp,.gif,.jpg,.jpeg,.png,.svg" hidden>
+      <input type="file" id="aboutFile" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.webp,.bmp,.gif,.jpg,.jpeg,.png,.svg" multiple hidden>
       <div class="form-actions">
         <button class="btn btn-solid btn-sm" id="aboutSave">Save captions</button>
         <span class="status" id="aboutStatus"></span>
@@ -259,6 +259,6 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="admin.js"></script>
+<script src="admin.js?v=7"></script>
 </body>
 </html>
