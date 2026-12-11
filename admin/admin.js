@@ -152,8 +152,10 @@
     if (cfg) {
       $("repoPill").hidden = false;
       $("repoPill").textContent = cfg.owner + "/" + cfg.repo + " · " + cfg.branch;
+      $("setupBanner").hidden = true;
     } else {
       $("repoPill").hidden = true;
+      $("setupBanner").hidden = false;
     }
     loadAll();
   }
@@ -204,6 +206,20 @@
       })
       .finally(function () { $("loginBtn").disabled = false; });
   });
+
+  $("setupBtn").addEventListener("click", function () {
+    prefillConnect();
+    showConnect();
+    setStatus("connectStatus", "One-time setup: paste a token below to enable publishing.");
+  });
+
+  function prefillConnect() {
+    var c = cfg || DEFAULT_REPO;
+    if (!$("owner").value.trim()) $("owner").value = c.owner;
+    if (!$("repo").value.trim()) $("repo").value = c.repo;
+    if (!$("branch").value.trim()) $("branch").value = c.branch || "main";
+    if (!$("imageDir").value.trim()) $("imageDir").value = c.imageDir || "assets/paintings";
+  }
 
   $("connectForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -793,7 +809,9 @@
       return;
     }
     if (!cfg) {
-      setStatus("paintingStatus", "Paste your token in Settings \u2192 Repository settings first.", "err");
+      setStatus("paintingStatus", "One-time setup: publishing needs your GitHub token. Your photo stays loaded — it is in Settings \u2192 Repository settings.", "err");
+      $("setupBanner").hidden = false;
+      toast("One-time setup: add your GitHub token to publish.", true);
       return;
     }
 
@@ -1030,6 +1048,9 @@ $("aboutFile").addEventListener("change", function () {
       $("branch").value = cfg.branch;
       $("imageDir").value = cfg.imageDir || "assets/paintings";
       $("token").value = cfg.token;
+    } else {
+      prefillConnect();
+      $("token").value = "";
     }
     showConnect();
   });
