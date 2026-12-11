@@ -18,7 +18,7 @@ sitemap.xml, robots.txt    search engine basics
 data/paintings.json        every painting: title, medium, size, year, note, status, image
 data/site.json             contact email + donation settings
 assets/css/style.css       all site styling
-assets/js/main.js          gallery rendering, filters, lightbox, giving meter
+assets/js/main.js          gallery rendering, filters, lightbox
 assets/paintings/          the image files
 assets/about/              photographs of the artist for the About section
 admin/                     the artist's private publishing panel
