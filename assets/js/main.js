@@ -257,15 +257,6 @@
     }
   }
 
-  function fillStats(list) {
-    var visible = list.filter(function (p) { return !p.hidden; });
-    var cols = {};
-    visible.forEach(function (p) { cols[p.collection || "Uncollected"] = 1; });
-    document.getElementById("statWorks").textContent = visible.length;
-    document.getElementById("statCollections").textContent = Object.keys(cols).length;
-    document.getElementById("statAvailable").textContent = visible.filter(function (p) { return p.status === "available"; }).length;
-  }
-
   function initParallax() {
     var art = document.getElementById("heroArt");
     if (!art) return;
@@ -336,7 +327,7 @@
     var bust = "?v=" + Date.now();
     Promise.all([
       fetch(DATA_URL + bust, { cache: "no-store" }).then(function (r) {
-        if (!r.ok) throw new Error("paintings HTTP " + r.status);
+        if (!r.ok) throw new Error("data HTTP " + r.status);
         return r.json();
       }),
       fetch(SITE_URL + bust, { cache: "no-store" })
@@ -350,14 +341,13 @@
         buildFilters();
         render();
         fillHero(state.all);
-        fillStats(state.all);
         fillAbout(site);
         if (site.contactEmail) {
           CONTACT_EMAIL = site.contactEmail;
         }
       })
       .catch(function (err) {
-        console.error("Could not load paintings:", err);
+        console.error("Could not load the art:", err);
         galleryNote.textContent = "Gallery unavailable";
         emptyState.hidden = false;
         emptyState.textContent = "The gallery could not be loaded. Please refresh, or write to the studio directly.";

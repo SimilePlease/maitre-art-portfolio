@@ -48,13 +48,13 @@
   }
 
   function slug(s) {
-    return String(s || "painting")
+    return String(s || "art")
       .toLowerCase()
       .normalize("NFKD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
-      .slice(0, 48) || "painting";
+      .slice(0, 48) || "art";
   }
 
   function b64encode(str) {
@@ -302,7 +302,7 @@
     list.innerHTML = "";
     $("paintingsEmpty").hidden = paintings.length > 0;
     $("paintingsSub").textContent = paintings.length
-      ? paintings.length + (paintings.length === 1 ? " painting" : " paintings") + " in " + DATA_PATH
+      ? paintings.length + (paintings.length === 1 ? " work" : " works") + " in " + DATA_PATH
       : "Nothing published yet";
 
     var collections = {};
@@ -339,20 +339,20 @@
     if (act === "up" && i > 0) {
       var a = paintings.splice(i, 1)[0];
       paintings.splice(i - 1, 0, a);
-      return persist("Reorder paintings");
+      return persist("Reorder art");
     }
     if (act === "down" && i < paintings.length - 1) {
       var b = paintings.splice(i, 1)[0];
       paintings.splice(i + 1, 0, b);
-      return persist("Reorder paintings");
+      return persist("Reorder art");
     }
   });
 
   function removePainting(i) {
     var p = paintings[i];
-    if (!confirm("Remove \"" + (p.title || "this painting") + "\" from the site?\n\nThe image file stays in the repository.")) return;
+    if (!confirm("Remove \"" + (p.title || "this artwork") + "\" from the site?\n\nThe image file stays in the repository.")) return;
     paintings.splice(i, 1);
-    persist("Remove painting: " + (p.title || p.id));
+    persist("Remove art: " + (p.title || p.id));
   }
 
   function persist(message) {
@@ -805,7 +805,7 @@
     }
     var existing = editingId ? paintings.filter(function (p) { return p.id === editingId; })[0] : null;
     if (!existing && !pendingImage) {
-      setStatus("paintingStatus", "Choose a photo for this painting.", "err");
+      setStatus("paintingStatus", "Choose a photo for this artwork.", "err");
       return;
     }
     if (!cfg) {
@@ -884,7 +884,7 @@
         }
 
         var payload = JSON.stringify({ updated: new Date().toISOString().slice(0, 10), paintings: paintings }, null, 2) + "\n";
-        return putFile(DATA_PATH, payload, paintingsSha, "Update painting: " + title).then(function (r) {
+        return putFile(DATA_PATH, payload, paintingsSha, "Update art: " + title).then(function (r) {
           paintingsSha = r.content.sha;
         });
       })

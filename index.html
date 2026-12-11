@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maitre Kudtarkar — Paintings</title>
-<meta name="description" content="Paintings by Maitre Kudtarkar. A gallery of original works, with notes on each piece.">
+<title>Maitre Kudtarkar — Art</title>
+<meta name="description" content="Art by Maitre Kudtarkar. A gallery of original works, with notes on each piece.">
 <link rel="canonical" href="https://maitre.kudtarkar.life/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Maitre Kudtarkar — Paintings">
-<meta property="og:description" content="Paintings by Maitre Kudtarkar. A gallery of original works, with notes on each piece.">
+<meta property="og:title" content="Maitre Kudtarkar — Art">
+<meta property="og:description" content="Art by Maitre Kudtarkar. A gallery of original works, with notes on each piece.">
 <meta property="og:url" content="https://maitre.kudtarkar.life/">
 <meta property="og:image" content="https://maitre.kudtarkar.life/assets/paintings/placeholder-01.svg">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,7 +27,7 @@
   <div class="wrap header-inner">
     <a class="brand" href="#top">
       <span class="brand-name">Maitre Kudtarkar</span>
-      <span class="brand-sub">Paintings</span>
+      <span class="brand-sub">Art</span>
     </a>
     <nav class="nav" aria-label="Primary">
       <a href="#gallery">Gallery</a>
@@ -53,17 +53,12 @@
         <p class="eyebrow">Original works</p>
         <h1 class="hero-title">Maitre<br><em>Kudtarkar</em></h1>
         <p class="hero-lede">
-          A working collection of paintings — colour, surface and light,
+          A working collection of art — colour, surface and light,
           gathered in one place.
         </p>
         <div class="hero-actions">
           <a class="btn btn-solid" href="#gallery">View the gallery</a>
         </div>
-        <dl class="hero-stats">
-          <div><dt>Works</dt><dd id="statWorks">—</dd></div>
-          <div><dt>Collections</dt><dd id="statCollections">—</dd></div>
-          <div><dt>Available</dt><dd id="statAvailable">—</dd></div>
-        </dl>
       </div>
       <div class="hero-art" id="heroArt" aria-hidden="true">
         <figure class="hero-frame hero-frame--a"><img alt="" loading="eager"></figure>
@@ -73,7 +68,7 @@
             <defs>
               <path id="sealPath" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"></path>
             </defs>
-            <text><textPath href="#sealPath" startOffset="0">ORIGINAL PAINTINGS · MAITRE KUDTARKAR ·</textPath></text>
+            <text><textPath href="#sealPath" startOffset="0">ORIGINAL ART · MAITRE KUDTARKAR ·</textPath></text>
           </svg>
           <span class="hero-badge-core"></span>
         </div>
@@ -89,17 +84,27 @@
     </div>
   </div>
 
+  <section class="quote-band" aria-label="Artist's words">
+    <div class="wrap">
+      <blockquote class="quote">
+        <p>“It begins as a colour, and my work is to stay honest to it
+        until the canvas has no choice.”</p>
+        <cite>— Maitre Kudtarkar</cite>
+      </blockquote>
+    </div>
+  </section>
+
   <section class="gallery-section" id="gallery">
     <div class="wrap">
       <div class="section-head">
         <div>
           <p class="eyebrow">The collection</p>
-          <h2 class="section-title">Selected paintings</h2>
+          <h2 class="section-title">Selected art</h2>
         </div>
         <p class="section-note" id="galleryNote">Loading…</p>
       </div>
 
-      <div class="filters" id="filters" role="group" aria-label="Filter paintings">
+      <div class="filters" id="filters" role="group" aria-label="Filter art">
         <div class="filter-row" id="collectionFilters"></div>
         <label class="switch">
           <input type="checkbox" id="availableOnly">
@@ -111,11 +116,11 @@
       <div class="grid" id="grid" aria-live="polite"></div>
 
       <p class="empty" id="emptyState" hidden>
-        No paintings match this filter yet.
+        No art matches this filter yet.
       </p>
 
       <noscript>
-        <p class="empty">This gallery needs JavaScript to display the paintings.</p>
+        <p class="empty">This gallery needs JavaScript to display the art.</p>
       </noscript>
     </div>
   </section>
@@ -127,7 +132,7 @@
         <p class="eyebrow">About the artist</p>
         <h2 class="section-title">Maitre Kudtarkar</h2>
         <p class="lede">
-          A painting never begins as an idea. It begins as a colour, and my
+          My art never begins as an idea. It begins as a colour, and my
           work is to stay honest to it until the canvas has no choice.
         </p>
         <p>
@@ -138,7 +143,7 @@
         <p>
           I paint in small runs and never repeat a piece. The studio smells of
           linseed and turpentine, the days are building and ruin in equal
-          measure, and a painting is finished only when it stops arguing with me.
+          measure, and a work is finished only when it stops arguing with me.
           No two canvases share a history.
         </p>
       </div>
@@ -156,10 +161,10 @@
   <div class="footer-wordmark" aria-hidden="true">MAITRE</div>
 </footer>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Painting viewer" hidden>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Artwork viewer" hidden>
   <button class="lb-close" id="lbClose" aria-label="Close viewer">✕</button>
-  <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous painting">‹</button>
-  <button class="lb-nav lb-next" id="lbNext" aria-label="Next painting">›</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous artwork">‹</button>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="Next artwork">›</button>
   <figure class="lb-figure">
     <div class="lb-image-wrap">
       <img id="lbImage" alt="">
