@@ -598,91 +598,107 @@
 
   /* Returns { base64, ext, width, height, bytes, raw }. raw=true means the
      browser could not decode or convert the file and it is stored as-is.
-     ext==="png" implies the background was removed and alpha preserved;
-     if opts.removeBg was set but ext==="jpg", removal was unavailable. */
+     Pipeline: decode → downscale FIRST (≤ opts.max, default 1600) → then
+     background removal on the small image, so the slow model never sees a
+     full-resolution photo. Output is WebP with alpha when the background is
+     removed (PNG fallback), JPEG otherwise. */
   function processImage(file, opts) {
     opts = opts || {};
+    var MAX = opts.max || 1600;
     return new Promise(function (resolve, reject) {
+      var canvasToBlob = function (canvas, type, q) {
+        return new Promise(function (res, rej) {
+          canvas.toBlob(function (b) { b ? res(b) : rej(new Error("encode-failed")); }, type, q);
+        });
+      };
+      var blobToB64 = function (b) {
+        return new Promise(function (res, rej) {
+          var reader = new FileReader();
+          reader.onload = function () { res({ b64: String(reader.result).split(",")[1], bytes: b.size }); };
+          reader.onerror = function () { rej(new Error("Could not read image data.")); };
+          reader.readAsDataURL(b);
+        });
+      };
+
       var finishRaw = function () {
-        var reader = new FileReader();
-        reader.onload = function () {
-          resolve({
-            base64: String(reader.result).split(",")[1],
-            ext: extFromName(file.name),
-            width: 0,
-            height: 0,
-            bytes: file.size,
-            raw: true
+        blobToB64(file)
+          .then(function (r) {
+            resolve({ base64: r.b64, ext: extFromName(file.name), width: 0, height: 0, bytes: r.bytes, raw: true });
+          })
+          .catch(function () { reject(new Error("Could not read that file.")); });
+      };
+
+      var downscale = function (blob) {
+        return decodeToImage(blob).then(function (img) {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (!w || !h) throw new Error("empty-decode");
+          var scale = Math.min(1, MAX / Math.max(w, h));
+          var cw = Math.round(w * scale);
+          var ch = Math.round(h * scale);
+          var canvas = document.createElement("canvas");
+          canvas.width = cw;
+          canvas.height = ch;
+          var ctx = canvas.getContext("2d");
+          ctx.imageSmoothingQuality = "high";
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          return canvasToBlob(canvas, "image/jpeg", 0.86).then(function (b) {
+            return { blob: b, w: cw, h: ch };
           });
-        };
-        reader.onerror = function () { reject(new Error("Could not read that file.")); };
-        reader.readAsDataURL(file);
+        });
       };
 
-      var resize = function (blob, keepAlpha) {
-        decodeToImage(blob)
-          .then(function (img) {
-            var w = img.naturalWidth || img.width;
-            var h = img.naturalHeight || img.height;
-            if (!w || !h) return finishRaw();
-            var MAX = 1800;
-            var scale = Math.min(1, MAX / Math.max(w, h));
-            var cw = Math.round(w * scale);
-            var ch = Math.round(h * scale);
-            var canvas = document.createElement("canvas");
-            canvas.width = cw;
-            canvas.height = ch;
-            var ctx = canvas.getContext("2d");
-            ctx.imageSmoothingQuality = "high";
-            if (!keepAlpha) {
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(0, 0, cw, ch);
-            }
-            ctx.drawImage(img, 0, 0, cw, ch);
-            var type = keepAlpha ? "image/png" : "image/jpeg";
-            var q = keepAlpha ? undefined : 0.86;
-            canvas.toBlob(function (out) {
-              if (!out) return finishRaw();
-              var reader = new FileReader();
-              reader.onload = function () {
-                resolve({
-                  base64: String(reader.result).split(",")[1],
-                  ext: keepAlpha ? "png" : "jpg",
-                  width: cw,
-                  height: ch,
-                  bytes: out.size,
-                  raw: false
-                });
-              };
-              reader.onerror = function () { reject(new Error("Could not read the converted image.")); };
-              reader.readAsDataURL(out);
-            }, type, q);
-          })
-          .catch(finishRaw);
-      };
-
-      var convertHeic = function () {
-        return loadHeic2any()
-          .then(function () {
-            return window.heic2any({ blob: file, toType: "image/png" });
-          })
-          .then(function (out) { return Array.isArray(out) ? out[0] : out; });
+      var asResult = function (blob, w, h, ext) {
+        return blobToB64(blob).then(function (r) {
+          return { base64: r.b64, ext: ext, width: w, height: h, bytes: r.bytes, raw: false };
+        });
       };
 
       var isHeic = HEIC_RE.test(file.name || "") || /^image\/hei[cf]$/i.test(file.type || "");
-      var prep = isHeic ? convertHeic().catch(function () { return null; }) : Promise.resolve(file);
+      var prep = isHeic
+        ? loadHeic2any()
+            .then(function () { return window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 }); })
+            .then(function (out) { return Array.isArray(out) ? out[0] : out; })
+            .catch(function () { return file; })
+        : Promise.resolve(file);
 
       prep
         .then(function (blob) {
-          if (!blob) return finishRaw();
-          if (!opts.removeBg) return resize(blob, false);
-          $("imageHint") && ($("imageHint").textContent = "Removing background… (first use downloads a model)");
-          loadBgRemoval()
-            .then(function (mod) { return mod.removeBackground(blob); })
-            .then(function (cut) { resize(cut, true); })
-            .catch(function () { resize(blob, false); });
+          return downscale(blob).catch(function () { return null; });
         })
-        .catch(reject);
+        .then(function (r) {
+          if (!r) return finishRaw();
+          if (!opts.removeBg) return asResult(r.blob, r.w, r.h, "jpg").then(resolve);
+
+          var stage = $("imageHint");
+          if (stage) stage.textContent = "Removing background… (first use downloads a model)";
+          return loadBgRemoval()
+            .then(function (mod) { return mod.removeBackground(r.blob); })
+            .then(function (cut) {
+              var canvas = document.createElement("canvas");
+              canvas.width = r.w;
+              canvas.height = r.h;
+              return decodeToImage(cut).then(function (img) {
+                canvas.getContext("2d").drawImage(img, 0, 0, r.w, r.h);
+                return canvasToBlob(canvas, "image/webp", 0.9).catch(function () {
+                  return canvasToBlob(canvas, "image/png");
+                });
+              });
+            })
+            .then(function (out) {
+              return asResult(out, r.w, r.h, out.type === "image/webp" ? "webp" : "png");
+            })
+            .then(resolve)
+            .catch(function () {
+              return asResult(r.blob, r.w, r.h, "jpg").then(resolve);
+            });
+        })
+        .catch(function (e) {
+          if (e && e.message === "empty-decode") return finishRaw();
+          reject(e);
+        });
     });
   }
 
@@ -692,8 +708,16 @@
       return;
     }
     $("imageHint").textContent = "Preparing image…";
+    var t0 = Date.now();
+    var ticker = setInterval(function () {
+      var s = Math.round((Date.now() - t0) / 1000);
+      if ($("imageHint").textContent.indexOf("Removing") !== -1) {
+        $("imageHint").textContent = "Removing background… " + s + "s (first use downloads a model)";
+      }
+    }, 1000);
     processImage(file, { removeBg: $("fRemoveBg").checked })
       .then(function (img) {
+        clearInterval(ticker);
         pendingImage = {
           base64: img.base64,
           ext: img.ext,
@@ -712,19 +736,44 @@
             "JPG, PNG or WebP is recommended.";
           toast("That format will be stored as-is. JPG or PNG is recommended.", true);
         } else {
-          var dataUrl = "data:image/" + (img.ext === "png" ? "png" : "jpeg") + ";base64," + img.base64;
+          var mime = img.ext === "png" ? "image/png" : img.ext === "webp" ? "image/webp" : "image/jpeg";
+          var dataUrl = "data:" + mime + ";base64," + img.base64;
           $("preview").src = dataUrl;
           $("preview").hidden = false;
           $("imageHint").textContent =
             img.width + " × " + img.height + " px · " +
             Math.round(img.bytes / 1024) + " KB after resizing" +
-            (img.ext === "png" ? " · background removed" : "");
+            (img.ext !== "jpg" ? " · background removed" : "") +
+            " · ready in " + Math.round((Date.now() - t0) / 1000) + "s";
         }
       })
       .catch(function (err) {
+        clearInterval(ticker);
         toast(err.message, true);
         $("imageHint").textContent = "";
       });
+  }
+
+  /* ---------- background upload status pill ---------- */
+
+  var pillTimer = null;
+  function pillShow(text, mode) {
+    var pill = $("uploadPill");
+    pill.textContent = text;
+    pill.className = "upload-pill" + (mode ? " " + mode : "");
+    pill.hidden = false;
+  }
+  function pillDone(text, ok) {
+    pillShow(text, ok ? "ok" : "err");
+    if (pillTimer) clearTimeout(pillTimer);
+    pillTimer = setTimeout(function () { $("uploadPill").hidden = true; }, 8000);
+  }
+  function pillElapsed(start, prefix) {
+    if (pillTimer) clearInterval(pillTimer);
+    pillTimer = setInterval(function () {
+      pillShow(prefix + " " + Math.round((Date.now() - start) / 1000) + "s…");
+    }, 1000);
+    pillShow(prefix + " 0s…");
   }
 
   /* ---------- save painting ---------- */
@@ -743,10 +792,23 @@
       setStatus("paintingStatus", "Choose a photo for this painting.", "err");
       return;
     }
+    if (!cfg) {
+      setStatus("paintingStatus", "Paste your token in Settings \u2192 Repository settings first.", "err");
+      return;
+    }
 
     busy = true;
     $("savePaintingBtn").disabled = true;
-    setStatus("paintingStatus", pendingImage ? "Uploading image…" : "Saving…");
+    var paintingTitle = title;
+    var wasEditing = !!existing;
+    var hadImage = !!pendingImage;
+
+    /* Close immediately — the upload continues in the background, tracked
+       by the status pill in the topbar. */
+    closeDrawer();
+    pillElapsed(Date.now(),
+      (hadImage ? "Uploading \u201C" : "Saving \u201C") + paintingTitle + "\u201D");
+    $("addBtn").disabled = true;
 
     var upload = pendingImage
       ? putBinary(
@@ -756,28 +818,45 @@
         )
       : Promise.resolve(null);
 
+    /* Snapshot the record synchronously — the drawer closes now and the
+       background chain must not read fields she may already be retyping. */
+    var record = {
+      id: existing ? existing.id : "p-" + Date.now().toString(36),
+      title: title,
+      year: getMonthYear(),
+      medium: $("fMedium").value,
+      dimensions: $("fDimensions").value.trim(),
+      collection: $("fCollection").value,
+      status: $("fStatus").value,
+      shape: $("fShape").value,
+      featured: $("fFeatured").checked,
+      wide: $("fWide").checked,
+      tall: $("fTall").checked,
+      hidden: $("fHidden").checked,
+      description: $("fDescription").value.trim(),
+      image: existing ? existing.image : null
+    };
+    var imagePathFromUpload = pendingImage
+      ? cfg.imageDir + "/" + slug(title) + "-" + Date.now().toString(36) + "." + pendingImage.ext
+      : null;
+
+    busy = true;
+    $("savePaintingBtn").disabled = true;
+
+    /* Close immediately — the upload continues in the background. */
+    closeDrawer();
+    toast(hadImage
+      ? "Uploading \u201C" + paintingTitle + "\u201D in the background\u2026"
+      : "Saving \u201C" + paintingTitle + "\u201D in the background\u2026");
+    $("addBtn").disabled = true;
+
+    var upload = pendingImage
+      ? putBinary(imagePathFromUpload, pendingImage.base64, "Add image: " + title)
+      : Promise.resolve(null);
+
     upload
       .then(function (res) {
-        var imagePath = existing ? existing.image : null;
-        if (res) imagePath = res.content.path;
-        setStatus("paintingStatus", "Publishing…");
-
-        var record = {
-          id: existing ? existing.id : "p-" + Date.now().toString(36),
-          title: title,
-          year: getMonthYear(),
-          medium: $("fMedium").value,
-          dimensions: $("fDimensions").value.trim(),
-          collection: $("fCollection").value,
-          status: $("fStatus").value,
-          shape: $("fShape").value,
-          featured: $("fFeatured").checked,
-          wide: $("fWide").checked,
-          tall: $("fTall").checked,
-          hidden: $("fHidden").checked,
-          description: $("fDescription").value.trim(),
-          image: imagePath
-        };
+        if (res) record.image = res.content.path;
 
         if (existing) {
           var idx = paintings.indexOf(existing);
@@ -793,16 +872,15 @@
       })
       .then(function () {
         renderList();
-        closeDrawer();
-        toast("Published. The site updates in about a minute.");
+        pillDone("\u2713 \u201C" + paintingTitle + "\u201D published — live site updates in about a minute", true);
       })
       .catch(function (err) {
-        setStatus("paintingStatus", err.message, "err");
-        toast(err.message, true);
+        pillDone("\u2717 \u201C" + paintingTitle + "\u201D failed: " + err.message, false);
       })
       .finally(function () {
         busy = false;
         $("savePaintingBtn").disabled = false;
+        $("addBtn").disabled = false;
       });
   });
 
@@ -860,19 +938,27 @@
 
   function resizeImage(file) {
     if (!isImageFile(file)) return Promise.reject(new Error("That file is not an image."));
-    return processImage(file, { removeBg: false });
+    return processImage(file, { removeBg: false, max: 1200 });
   }
 
   $("aboutAdd").addEventListener("click", function () { $("aboutFile").click(); });
 
-  $("aboutFile").addEventListener("change", function () {
+$("aboutFile").addEventListener("change", function () {
     var files = Array.prototype.slice.call($("aboutFile").files || []);
     if (!files.length) return;
-    setStatus("aboutStatus", "Uploading " + files.length + " photo(s)…");
+    if (!cfg) {
+      setStatus("aboutStatus", "Paste your token in Settings \u2192 Repository settings first.", "err");
+      toast("Repository not set up yet \u2014 see Settings.", true);
+      $("aboutFile").value = "";
+      return;
+    }
+    setStatus("aboutStatus", "Uploading " + files.length + " photo(s)...");
     var chain = Promise.resolve();
-    files.forEach(function (f) {
+    files.forEach(function (f, fi) {
       chain = chain.then(function () {
+        setStatus("aboutStatus", "Processing photo " + (fi + 1) + " of " + files.length + "…");
         return resizeImage(f).then(function (img) {
+          setStatus("aboutStatus", "Uploading photo " + (fi + 1) + " of " + files.length + "…");
           var name = "about-" + Date.now().toString(36) + "-" +
             Math.random().toString(36).slice(2, 6) + "." + img.ext;
           return putBinary("assets/about/" + name, img.base64, "Add about photo").then(function (res) {
